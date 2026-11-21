@@ -43,7 +43,7 @@ export const saveRawExpenses = (rawJson: string): void => {
 export const mergeExpensesWithExisting = (newExpenses: Expense[]) => {
     const currentExpenses = loadExpenses();
     const updatedExpenses = newExpenses.reduce((acc, expense) => {
-        const existingExpense = acc.find((e) => e.id === expense.id);
+        const existingExpense = acc.some((e) => e.id === expense.id);
         if (existingExpense) {
             return acc.map((e) => (e.id === expense.id ? expense : e));
         }
@@ -73,9 +73,19 @@ export function loadExpenses(options?: ExpensesQueryOptions): Expense[] | Pagina
             throw new RangeError('Expense page limit must be a positive integer.');
         }
 
-        const sorted = [...result].sort((a, b) =>
-            compareDesc(parseISO(a.date), parseISO(b.date)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-        );
+        const sorted = [...result].sort((a, b) => {
+            const dateComparison = compareDesc(parseISO(a.date), parseISO(b.date));
+            if (dateComparison !== 0) {
+                return dateComparison;
+            }
+            if (a.id < b.id) {
+                return -1;
+            }
+            if (a.id > b.id) {
+                return 1;
+            }
+            return 0;
+        });
 
         const cursor = options.cursorId ?? null;
         let startIndex = 0;
@@ -88,7 +98,7 @@ export function loadExpenses(options?: ExpensesQueryOptions): Expense[] | Pagina
 
         const pageData = sorted.slice(startIndex, startIndex + pageSize);
         const hasNextPage = startIndex + pageSize < sorted.length;
-        const nextCursor = pageData.length > 0 ? pageData[pageData.length - 1].id : null;
+        const nextCursor = pageData.at(-1)?.id ?? null;
 
         return {
             data: pageData,
