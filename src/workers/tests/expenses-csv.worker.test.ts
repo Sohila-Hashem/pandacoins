@@ -29,7 +29,10 @@ function dispatchWorkerMessage(type: string, payload: any): Promise<any> {
         vi.stubGlobal('postMessage', (data: any) => {
             resolve(data);
         });
-        (globalThis as any).onmessage({ data: { type, payload } });
+        (globalThis as any).onmessage({
+            data: { type, payload },
+            origin: globalThis.location.origin,
+        });
     });
 }
 
@@ -40,6 +43,18 @@ describe('csv.worker', () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
+    });
+
+    it('ignores messages from another origin', async () => {
+        const postMessage = vi.fn<() => void>();
+        vi.stubGlobal('postMessage', postMessage);
+
+        (globalThis as any).onmessage({
+            data: { type: ExpensesWorkerType.EXPORT_EXPENSES, payload: {} },
+            origin: 'https://malicious.example',
+        });
+
+        expect(postMessage).toHaveBeenCalledTimes(0);
     });
 
     describe('EXPORT_EXPENSES', () => {
@@ -113,7 +128,7 @@ describe('csv.worker', () => {
             });
 
             expect(result).toEqual({ type: 'ERROR', error: 'No expenses to export.' });
-            expect(csvUtils.toCSV).not.toHaveBeenCalled();
+            expect(csvUtils.toCSV).toHaveBeenCalledTimes(0);
         });
 
         it('returns ERROR when rawJson is null', async () => {
