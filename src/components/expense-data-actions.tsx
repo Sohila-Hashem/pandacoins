@@ -41,7 +41,7 @@ export function ExpenseDataActions({
     const [pendingFile, setPendingFile] = React.useState<File | null>(null);
     const fileInputRef = React.useRef<HTMLInputElement>(null);
 
-    const handleExportConfirm = async () => {
+    const handleExportConfirm = () => {
         setShowExportConfirm(false);
         setIsExporting(true);
 
