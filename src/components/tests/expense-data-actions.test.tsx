@@ -58,20 +58,23 @@ const mockedExpenses: Expense[] = [{
     date: '2022-01-01',
 }];
 
+const renderActions = (props: Partial<Parameters<typeof ExpenseDataActions>[0]> = {}) =>
+    render(<ExpenseDataActions totalExpensesCount={mockedExpenses.length} {...props} />);
+
 describe('ExpenseDataActions', () => {
     beforeEach(() => {
         vi.clearAllMocks();
     });
 
     it('renders import and export buttons', () => {
-        render(<ExpenseDataActions />);
+        renderActions();
         expect(screen.getByText('Import CSV')).toBeInTheDocument();
         expect(screen.getByText('Export CSV')).toBeInTheDocument();
     });
 
     it('triggers file input click when Import CSV button is clicked', () => {
         const clickSpy = vi.spyOn(HTMLInputElement.prototype, 'click');
-        render(<ExpenseDataActions />);
+        renderActions();
         
         fireEvent.click(screen.getByText('Import CSV'));
         
@@ -82,7 +85,7 @@ describe('ExpenseDataActions', () => {
     it('calls exportExpenses when Export CSV is clicked', async () => {
         vi.mocked(api.exportExpenses).mockResolvedValue({ success: true });
         vi.mocked(api.getExpenses).mockReturnValue(mockedExpenses);
-        render(<ExpenseDataActions filters={{}} />);
+        renderActions({ filters: {} });
 
         fireEvent.click(screen.getByText('Export CSV'));
 
@@ -96,7 +99,7 @@ describe('ExpenseDataActions', () => {
 
     it('shows error if trying to export zero expenses', async () => {
         vi.mocked(api.getExpenses).mockReturnValue([]);
-        render(<ExpenseDataActions filters={{}} />);
+        renderActions({ totalExpensesCount: 0, filters: {} });
 
         fireEvent.click(screen.getByText('Export CSV'));
 
@@ -105,7 +108,7 @@ describe('ExpenseDataActions', () => {
     });
 
     it('opens dialog when a file is selected', async () => {
-        const { container } = render(<ExpenseDataActions />);
+        const { container } = renderActions();
         const input = container.querySelector('input[type="file"]') as HTMLInputElement;
 
         const file = new File(['csv content'], 'test.csv', { type: 'text/csv' });
@@ -119,7 +122,7 @@ describe('ExpenseDataActions', () => {
         vi.mocked(api.importExpenses).mockResolvedValue({ success: true, count: 5, skippedCount: 0, errors: [] });
         const onImportSuccess = vi.fn();
 
-        const { container } = render(<ExpenseDataActions onImportSuccess={onImportSuccess} />);
+        const { container } = renderActions({ onImportSuccess });
 
         // Select file
         const input = container.querySelector('input[type="file"]') as HTMLInputElement;
@@ -139,7 +142,7 @@ describe('ExpenseDataActions', () => {
     it('shows error toast if import fails', async () => {
         vi.mocked(api.importExpenses).mockResolvedValue({ error: 'Bad file' });
 
-        const { container } = render(<ExpenseDataActions />);
+        const { container } = renderActions();
 
         // Select file
         const input = container.querySelector('input[type="file"]') as HTMLInputElement;
@@ -157,7 +160,7 @@ describe('ExpenseDataActions', () => {
     it('shows skipped rows message in success toast', async () => {
         vi.mocked(api.importExpenses).mockResolvedValue({ success: true, count: 5, skippedCount: 2, errors: [] });
 
-        const { container } = render(<ExpenseDataActions />);
+        const { container } = renderActions();
         const input = container.querySelector('input[type="file"]') as HTMLInputElement;
         const file = new File(['csv'], 'test.csv');
         fireEvent.change(input, { target: { files: [file] } });
@@ -177,7 +180,7 @@ describe('ExpenseDataActions', () => {
     it('throws error in success callback if data has error (export)', async () => {
         vi.mocked(api.exportExpenses).mockResolvedValue({ error: 'Export failed' });
         vi.mocked(api.getExpenses).mockReturnValue(mockedExpenses);
-        render(<ExpenseDataActions filters={{}} />);
+        renderActions({ filters: {} });
 
         fireEvent.click(screen.getByText('Export CSV'));
         fireEvent.click(screen.getByText('Export Now'));
@@ -195,7 +198,7 @@ describe('ExpenseDataActions', () => {
     it('handles unexpected errors during import', async () => {
         vi.mocked(api.importExpenses).mockRejectedValue(new Error('Unexpected Crash'));
 
-        const { container } = render(<ExpenseDataActions />);
+        const { container } = renderActions();
         const input = container.querySelector('input[type="file"]') as HTMLInputElement;
         const file = new File(['csv content'], 'test.csv', { type: 'text/csv' });
         fireEvent.change(input, { target: { files: [file] } });
@@ -210,7 +213,7 @@ describe('ExpenseDataActions', () => {
     it('shows default error message if result.error is missing', async () => {
         vi.mocked(api.importExpenses).mockResolvedValue({ error: '' });
 
-        const { container } = render(<ExpenseDataActions />);
+        const { container } = renderActions();
         const input = container.querySelector('input[type="file"]') as HTMLInputElement;
         const file = new File(['csv'], 'test.csv');
         fireEvent.change(input, { target: { files: [file] } });
@@ -223,7 +226,7 @@ describe('ExpenseDataActions', () => {
     });
 
     it('handles file change with no file', async () => {
-        const { container } = render(<ExpenseDataActions />);
+        const { container } = renderActions();
         const input = container.querySelector('input[type="file"]') as HTMLInputElement;
 
         fireEvent.change(input, { target: { files: [] } });
@@ -231,7 +234,7 @@ describe('ExpenseDataActions', () => {
     });
 
     it('resets file input value after selection', async () => {
-        const { container } = render(<ExpenseDataActions />);
+        const { container } = renderActions();
         const input = container.querySelector('input[type="file"]') as HTMLInputElement;
 
         const file = new File(['csv'], 'test.csv');
@@ -247,7 +250,7 @@ describe('ExpenseDataActions', () => {
         vi.mocked(api.exportExpenses).mockReturnValue(exportPromise as any);
         vi.mocked(api.getExpenses).mockReturnValue(mockedExpenses);
 
-        render(<ExpenseDataActions filters={{}} />);
+        renderActions({ filters: {} });
 
         fireEvent.click(screen.getByText('Export CSV'));
         fireEvent.click(screen.getByText('Export Now'));
@@ -268,7 +271,7 @@ describe('ExpenseDataActions', () => {
         const importPromise = new Promise((resolve) => { resolveImport = resolve; });
         vi.mocked(api.importExpenses).mockReturnValue(importPromise as any);
 
-        const { container } = render(<ExpenseDataActions />);
+        const { container } = renderActions();
         const input = container.querySelector('input[type="file"]') as HTMLInputElement;
         const file = new File(['csv'], 'test.csv');
         fireEvent.change(input, { target: { files: [file] } });
@@ -288,7 +291,7 @@ describe('ExpenseDataActions', () => {
 
     it('handles export promise error callback', async () => {
         vi.mocked(api.getExpenses).mockReturnValue(mockedExpenses);
-        render(<ExpenseDataActions filters={{}} />);
+        renderActions({ filters: {} });
 
         fireEvent.click(screen.getByText('Export CSV'));
         fireEvent.click(screen.getByText('Export Now'));
@@ -301,7 +304,7 @@ describe('ExpenseDataActions', () => {
     });
 
     it('clears pending file when dialog is closed', async () => {
-        const { container } = render(<ExpenseDataActions />);
+        const { container } = renderActions();
         const input = container.querySelector('input[type="file"]') as HTMLInputElement;
         const file = new File(['csv'], 'test.csv');
         fireEvent.change(input, { target: { files: [file] } });
@@ -317,7 +320,7 @@ describe('ExpenseDataActions', () => {
     });
 
     it('closes export confirmation when Cancel is clicked', async () => {
-        render(<ExpenseDataActions filters={{}} />);
+        renderActions({ filters: {} });
 
         fireEvent.click(screen.getByText('Export CSV'));
         expect(screen.getByText('Confirm Export')).toBeInTheDocument();
