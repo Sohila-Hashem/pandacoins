@@ -252,6 +252,8 @@ describe('Expenses API', () => {
         const mockPage = {
             data: [{ id: '1' } as any],
             nextCursor: '1',
+            previousCursor: null,
+            cursorFound: true,
             hasNextPage: false,
             totalAmount: 100,
             totalCount: 1,

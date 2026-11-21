@@ -54,6 +54,12 @@ function HomePage() {
         [expenses, selectedMonth, selectedCategory, currentCursor]
     );
 
+    useEffect(() => {
+        if (!paginationResult.cursorFound) {
+            setCursors([null]);
+        }
+    }, [paginationResult.cursorFound]);
+
     const isFirstPage = cursors.length === 1;
     const isLastPage = !paginationResult.hasNextPage;
 
@@ -86,6 +92,7 @@ function HomePage() {
 
     const handleUpdateCustomCategory = (oldName: string, newName: string) => {
         hookUpdateCustomCategory(oldName, newName);
+        setCursors([null]);
         setExpenses((prev) =>
             prev.map((exp) =>
                 exp.category === oldName ? { ...exp, category: newName } : exp
@@ -95,6 +102,7 @@ function HomePage() {
 
     const handleAddExpense = (expense: Omit<Expense, "id">) => {
         const newExpense: Expense = { ...expense, id: uuid7() };
+        setCursors([null]);
         setExpenses(addExpense(newExpense));
         setShowConfetti(true);
         setTimeout(() => setShowConfetti(false), 3000);
@@ -102,12 +110,14 @@ function HomePage() {
     };
 
     const handleUpdateExpense = (expense: Expense) => {
+        setCursors([null]);
         setExpenses(editExpense(expense));
         setEditingExpense(undefined);
         toast.success("Expense updated successfully!");
     };
 
     const handleDeleteExpense = (id: string) => {
+        setCursors([null]);
         setExpenses(removeExpense(id));
         toast.success("Expense deleted successfully!");
     };
@@ -119,6 +129,7 @@ function HomePage() {
     };
 
     const handleOnImportSuccess = () => {
+        setCursors([null]);
         setExpenses(getAllExpenses());
         refreshCustomCategories();
     }

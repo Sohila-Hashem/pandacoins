@@ -117,6 +117,7 @@ describe('loadExpenses', () => {
             expect(result).toHaveProperty('data');
             expect(result.data).toHaveLength(3);
             expect(result.data[0].id).toBe('1');
+            expect(result.cursorFound).toBe(true);
             expect(result.hasNextPage).toBe(true);
             expect(result.nextCursor).toBe('3');
             expect(result.totalCount).toBe(5);
@@ -128,9 +129,17 @@ describe('loadExpenses', () => {
             const result = loadExpenses({ cursorId: '3', limit: 3 });
             expect(result.data).toHaveLength(2);
             expect(result.data[0].id).toBe('4');
+            expect(result.cursorFound).toBe(true);
             expect(result.hasNextPage).toBe(false);
             expect(result.totalCount).toBe(5);
             expect(result.totalAmount).toBe(150);
+        });
+
+        it('marks a missing cursor and returns the first page for recovery', () => {
+            mockGetItem.mockReturnValue(JSON.stringify(pagedExpenses));
+            const result = loadExpenses({ cursorId: 'missing', limit: 3 });
+            expect(result.cursorFound).toBe(false);
+            expect(result.data.map((expense) => expense.id)).toEqual(['1', '2', '3']);
         });
 
         it('returns sorted data by date descending', () => {
@@ -144,6 +153,16 @@ describe('loadExpenses', () => {
             expect(result.data[1].id).toBe('a');
         });
 
+        it('sorts expenses with the same date by ID', () => {
+            const sameDate: Expense[] = [
+                { id: 'b', description: 'B', amount: 1, date: '2026-03-05', category: 'Food' },
+                { id: 'a', description: 'A', amount: 1, date: '2026-03-05', category: 'Food' },
+            ];
+            mockGetItem.mockReturnValue(JSON.stringify(sameDate));
+            const result = loadExpenses({ cursorId: null, limit: 10 });
+            expect(result.data.map((expense) => expense.id)).toEqual(['a', 'b']);
+        });
+
         it('applies filters before paginating', () => {
             const mixed: Expense[] = [
                 { id: '1', description: 'Food 1', amount: 10, date: '2026-03-05', category: 'Food' },
@@ -154,6 +173,21 @@ describe('loadExpenses', () => {
             const result = loadExpenses({ category: 'Food', cursorId: null, limit: 10 });
             expect(result.data).toHaveLength(2);
             expect(result.data.every(e => e.category === 'Food')).toBe(true);
+            expect(result.totalCount).toBe(2);
+            expect(result.totalAmount).toBe(40);
+        });
+
+        it('returns zero for the count and amount when filters match no expenses', () => {
+            mockGetItem.mockReturnValue(JSON.stringify(pagedExpenses));
+            const result = loadExpenses({ category: 'Transport', cursorId: null, limit: 3 });
+            expect(result.data).toEqual([]);
+            expect(result.totalCount).toBe(0);
+            expect(result.totalAmount).toBe(0);
+        });
+
+        it.each([0, -1, 1.5, Number.NaN])('rejects invalid page limit %s', (limit) => {
+            mockGetItem.mockReturnValue(JSON.stringify(pagedExpenses));
+            expect(() => loadExpenses({ cursorId: null, limit })).toThrow(RangeError);
         });
     });
 });

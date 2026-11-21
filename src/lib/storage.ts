@@ -9,6 +9,7 @@ export interface PaginationResult {
     data: Expense[];
     nextCursor: string | null;
     previousCursor: string | null;
+    cursorFound: boolean;
     hasNextPage: boolean;
     totalAmount: number;
     totalCount: number;
@@ -58,9 +59,6 @@ export function loadExpenses(options?: ExpensesQueryOptions): Expense[] | Pagina
     const raw = localStorage.getItem(STORAGE_KEYS.EXPENSES);
     let result: Expense[] = raw ? JSON.parse(raw) : [];
 
-    const numberOfExpenses = result.length;
-    console.log("🚀 ~ loadExpenses ~ numberOfExpenses:", numberOfExpenses)
-
     if (options?.month && options.month !== 'all') {
         const monthKey = format(parseISO(options.month + '-01'), 'yyyy-MM');
         result = result.filter(e => format(parseISO(e.date), 'yyyy-MM') === monthKey);
@@ -71,13 +69,21 @@ export function loadExpenses(options?: ExpensesQueryOptions): Expense[] | Pagina
 
     if (options?.limit !== undefined) {
         const pageSize = options.limit;
-        const sorted = [...result].sort((a, b) => compareDesc(parseISO(a.date), parseISO(b.date)));
+        if (!Number.isInteger(pageSize) || pageSize <= 0) {
+            throw new RangeError('Expense page limit must be a positive integer.');
+        }
+
+        const sorted = [...result].sort((a, b) =>
+            compareDesc(parseISO(a.date), parseISO(b.date)) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+        );
 
         const cursor = options.cursorId ?? null;
         let startIndex = 0;
+        let cursorFound = true;
         if (cursor !== null) {
             const cursorIndex = sorted.findIndex((e) => e.id === cursor);
-            startIndex = cursorIndex === -1 ? 0 : cursorIndex + 1;
+            cursorFound = cursorIndex !== -1;
+            startIndex = cursorFound ? cursorIndex + 1 : 0;
         }
 
         const pageData = sorted.slice(startIndex, startIndex + pageSize);
@@ -88,9 +94,10 @@ export function loadExpenses(options?: ExpensesQueryOptions): Expense[] | Pagina
             data: pageData,
             nextCursor,
             previousCursor: cursor,
+            cursorFound,
             hasNextPage,
             totalAmount: getTotalAmount(result),
-            totalCount: numberOfExpenses,
+            totalCount: result.length,
         };
     }
 
