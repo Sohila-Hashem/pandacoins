@@ -35,7 +35,7 @@ jobs:
             - name: Check coverage report
               run: test -s coverage/coverage-final.json
             - name: Upload coverage to Codecov
-              uses: codecov/codecov-action@671740ac38dd9b0130fbe1cec585b89eea48d3de
+              uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
               with:
                   token: ${{ secrets.CODECOV_TOKEN }}
                   files: ./coverage/coverage-final.json
@@ -43,7 +43,7 @@ jobs:
                   fail_ci_if_error: true
 
     e2e:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04
         steps:
             - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
             - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
