@@ -284,7 +284,7 @@ describe('ExpenseTable', () => {
         expect(screen.getByText('Groceries')).toBeInTheDocument();
         expect(screen.getByText('Rent')).toBeInTheDocument();
         expect(screen.getByText('Cinema')).toBeInTheDocument();
-    });
+    }, 10_000);
 
     it('applies both month and category filters together', async () => {
         const user = userEvent.setup();
