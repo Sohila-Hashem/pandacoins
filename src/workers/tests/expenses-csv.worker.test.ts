@@ -21,19 +21,46 @@ import * as csvUtils from '@/lib/csv-utils';
 import * as domain from '@/domain/expense';
 
 // Importing the worker registers globalThis.onmessage
-import '../expenses-csv.worker';
+import { validateWorkerMessage } from '../expenses-csv.worker';
 
 /** Dispatches a message to the worker and resolves with the first postMessage call. */
 function dispatchWorkerMessage(type: string, payload: any): Promise<any> {
+    return dispatchWorkerData({ type, payload });
+}
+
+function dispatchWorkerData(data: unknown): Promise<any> {
     return new Promise((resolve) => {
         vi.stubGlobal('postMessage', (data: any) => {
             resolve(data);
         });
         (globalThis as any).onmessage(new MessageEvent('message', {
-            data: { type, payload },
+            data,
         }));
     });
 }
+
+describe('validateWorkerMessage', () => {
+    it.each([
+        { type: ExpensesWorkerType.EXPORT_EXPENSES, payload: { rawJson: null } },
+        { type: ExpensesWorkerType.EXPORT_EXPENSES, payload: { rawJson: '[]', filters: { month: '2026-03', category: 'Food' } } },
+        { type: ExpensesWorkerType.IMPORT_EXPENSES, payload: { csvText: 'csv', existingRawJson: null, mode: ImportMode.MERGE, addMissingCategories: false } },
+        { type: ExpensesWorkerType.IMPORT_EXPENSES, payload: { csvText: 'csv', existingRawJson: '[]', mode: ImportMode.OVERWRITE, addMissingCategories: true } },
+    ])('accepts a valid message %#', (message) => {
+        expect(validateWorkerMessage(message)).toEqual(message);
+    });
+
+    it.each([
+        [null, 'Invalid worker message: message:'],
+        [{}, 'Invalid worker message: type:'],
+        [{ type: 'UNKNOWN_TYPE', payload: {} }, 'Unknown message type'],
+        [{ type: ExpensesWorkerType.EXPORT_EXPENSES }, 'Invalid worker message: payload:'],
+        [{ type: ExpensesWorkerType.EXPORT_EXPENSES, payload: { rawJson: null, filters: { month: 123 } } }, 'Invalid worker message: payload.filters.month:'],
+        [{ type: ExpensesWorkerType.IMPORT_EXPENSES, payload: { csvText: 'csv', existingRawJson: null, mode: 'invalid', addMissingCategories: false } }, 'Invalid worker message: payload.mode:'],
+        [{ type: ExpensesWorkerType.IMPORT_EXPENSES, payload: { csvText: 'csv', existingRawJson: null, mode: ImportMode.MERGE, addMissingCategories: 'false' } }, 'Invalid worker message: payload.addMissingCategories:'],
+    ])('rejects invalid data %#', (data, error) => {
+        expect(() => validateWorkerMessage(data)).toThrow(error);
+    });
+});
 
 describe('csv.worker', () => {
     beforeEach(() => {
@@ -290,6 +317,27 @@ describe('csv.worker', () => {
             const result = await dispatchWorkerMessage('UNKNOWN_TYPE', {});
 
             expect(result).toEqual({ type: 'ERROR', error: 'Unknown message type' });
+        });
+    });
+
+    describe('message validation', () => {
+        it.each([
+            null,
+            'not an object',
+            {},
+            { type: ExpensesWorkerType.EXPORT_EXPENSES },
+            { type: ExpensesWorkerType.EXPORT_EXPENSES, payload: { rawJson: 123 } },
+            { type: ExpensesWorkerType.EXPORT_EXPENSES, payload: { rawJson: null, filters: { month: 123 } } },
+            { type: ExpensesWorkerType.IMPORT_EXPENSES, payload: { csvText: 'csv', existingRawJson: null, mode: 'invalid', addMissingCategories: false } },
+            { type: ExpensesWorkerType.IMPORT_EXPENSES, payload: { csvText: 'csv', existingRawJson: null, mode: ImportMode.MERGE, addMissingCategories: 'false' } },
+            { type: ExpensesWorkerType.IMPORT_EXPENSES, payload: { rawJson: null } },
+        ])('rejects invalid message %# before processing', async (data) => {
+            const result = await dispatchWorkerData(data);
+
+            expect(result.type).toBe('ERROR');
+            expect(result.error).toContain('Invalid worker message:');
+            expect(csvUtils.fromCSV).not.toHaveBeenCalled();
+            expect(csvUtils.toCSV).not.toHaveBeenCalled();
         });
     });
 

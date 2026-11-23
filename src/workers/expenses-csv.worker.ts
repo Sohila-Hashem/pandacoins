@@ -1,12 +1,35 @@
 import { fromCSV, toCSV } from '../lib/csv-utils';
 import { validateImportedExpenses, isPresetExpenseCategory } from '../domain/expense';
 import { format } from 'date-fns';
-import { ExpensesWorkerType, ImportMode } from './types/expenses-csv.types';
+import {
+    ExpensesWorkerType,
+    ImportMode,
+    workerMessageSchema,
+    type ExportPayload,
+    type ImportPayload,
+    type WorkerMessage,
+} from './types/expenses-csv.types';
 
-function exportExpenses(payload: {
-    rawJson: string | null;
-    filters?: { month?: string; category?: string };
-}) {
+export function validateWorkerMessage(data: unknown): WorkerMessage {
+    const result = workerMessageSchema.safeParse(data);
+    if (result.success) {
+        return result.data;
+    }
+
+    if (
+        typeof data === 'object' && data !== null && 'type' in data &&
+        typeof data.type === 'string' &&
+        data.type !== ExpensesWorkerType.EXPORT_EXPENSES &&
+        data.type !== ExpensesWorkerType.IMPORT_EXPENSES
+    ) {
+        throw new Error('Unknown message type');
+    }
+
+    const issue = result.error.issues[0];
+    throw new Error(`Invalid worker message: ${issue.path.join('.') || 'message'}: ${issue.message}`);
+}
+
+function exportExpenses(payload: ExportPayload) {
     const { rawJson, filters } = payload;
     let expenses: any[] = rawJson ? JSON.parse(rawJson) : [];
 
@@ -26,12 +49,7 @@ function exportExpenses(payload: {
     self.postMessage({ type: 'SUCCESS', payload: toCSV(expenses) });
 }
 
-function importExpenses(payload: {
-    csvText: string;
-    existingRawJson: string | null;
-    mode: ImportMode;
-    addMissingCategories: boolean;
-}) {
+function importExpenses(payload: ImportPayload) {
     const { csvText, existingRawJson, mode, addMissingCategories } = payload;
     const rawData = fromCSV(csvText);
     const { valid, errors } = validateImportedExpenses(rawData);
@@ -86,22 +104,18 @@ function importExpenses(payload: {
 
 // Dedicated worker messages have an empty origin; access is through the worker handle.
 globalThis.onmessage = (event: MessageEvent) => {
-    const { type, payload } = event.data;
-
     try {
-        switch (type) {
+        const message = validateWorkerMessage(event.data);
+        switch (message.type) {
             case ExpensesWorkerType.EXPORT_EXPENSES: {
-                exportExpenses(payload);
+                exportExpenses(message.payload);
                 break;
             }
 
             case ExpensesWorkerType.IMPORT_EXPENSES: {
-                importExpenses(payload);
+                importExpenses(message.payload);
                 break;
             }
-
-            default:
-                self.postMessage({ type: 'ERROR', error: 'Unknown message type' });
         }
     } catch (error) {
         self.postMessage({
