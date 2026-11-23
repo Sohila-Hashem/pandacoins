@@ -1,16 +1,7 @@
 import { fromCSV, toCSV } from '../lib/csv-utils';
 import { validateImportedExpenses, isPresetExpenseCategory } from '../domain/expense';
 import { format } from 'date-fns';
-
-export enum ExpensesWorkerType {
-    EXPORT_EXPENSES = 'EXPORT_EXPENSES',
-    IMPORT_EXPENSES = 'IMPORT_EXPENSES',
-}
-
-export enum ImportMode {
-    MERGE = 'merge',
-    OVERWRITE = 'overwrite',
-}
+import { ExpensesWorkerType, ImportMode } from './types/expenses-csv.types';
 
 function exportExpenses(payload: {
     rawJson: string | null;
@@ -93,11 +84,8 @@ function importExpenses(payload: {
  * so the main thread only has to do raw string localStorage reads/writes.
  */
 
+// Dedicated worker messages have an empty origin; access is through the worker handle.
 globalThis.onmessage = (event: MessageEvent) => {
-    if (event.origin !== self.location.origin) {
-        return;
-    }
-
     const { type, payload } = event.data;
 
     try {

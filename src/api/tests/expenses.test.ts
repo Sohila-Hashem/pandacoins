@@ -63,6 +63,20 @@ describe('Expenses API', () => {
         vi.clearAllMocks();
     });
 
+    it('does not install the worker message handler on the window', async () => {
+        const previousHandler = window.onmessage;
+        const handler = vi.fn();
+        window.onmessage = handler;
+        vi.resetModules();
+
+        try {
+            await import('../expenses');
+            expect(window.onmessage).toBe(handler);
+        } finally {
+            window.onmessage = previousHandler;
+        }
+    });
+
     describe('getAllExpenses', () => {
         it('returns all expenses from storage with no filters', () => {
             vi.mocked(storage.loadExpenses).mockReturnValue([{ id: '1' } as any] as any);

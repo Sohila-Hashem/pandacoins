@@ -1,6 +1,6 @@
 import { loadExpenses, insertExpense, deleteExpense, updateExpense, loadRawExpenses, saveRawExpenses, mergeCustomCategoriesWithExisting, type PaginationResult, EXPENSES_PAGE_SIZE } from "@/lib/storage";
 import { downloadExpensesExportFile, type Expense } from "@/domain/expense";
-import { ExpensesWorkerType, ImportMode } from '../workers/expenses-csv.worker';
+import { ExpensesWorkerType, ImportMode } from '../workers/types/expenses-csv.types';
 
 export { ExpensesWorkerType, ImportMode };
 

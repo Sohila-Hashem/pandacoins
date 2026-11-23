@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { ExpensesWorkerType, ImportMode } from '../expenses-csv.worker';
+import { ExpensesWorkerType, ImportMode } from '../types/expenses-csv.types';
 import type { Expense } from '@/domain/expense';
 
 // Mock csv-utils before importing the worker
@@ -29,10 +29,9 @@ function dispatchWorkerMessage(type: string, payload: any): Promise<any> {
         vi.stubGlobal('postMessage', (data: any) => {
             resolve(data);
         });
-        (globalThis as any).onmessage({
+        (globalThis as any).onmessage(new MessageEvent('message', {
             data: { type, payload },
-            origin: globalThis.location.origin,
-        });
+        }));
     });
 }
 
@@ -43,18 +42,6 @@ describe('csv.worker', () => {
 
     afterEach(() => {
         vi.unstubAllGlobals();
-    });
-
-    it('ignores messages from another origin', async () => {
-        const postMessage = vi.fn<() => void>();
-        vi.stubGlobal('postMessage', postMessage);
-
-        (globalThis as any).onmessage({
-            data: { type: ExpensesWorkerType.EXPORT_EXPENSES, payload: {} },
-            origin: 'https://malicious.example',
-        });
-
-        expect(postMessage).toHaveBeenCalledTimes(0);
     });
 
     describe('EXPORT_EXPENSES', () => {
