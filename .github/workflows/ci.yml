@@ -32,11 +32,14 @@ jobs:
               run: npm ci
             - name: Run Unit & Integration Tests with Coverage
               run: npm run test:coverage
+            - name: Check coverage report
+              run: test -s coverage/coverage-final.json
             - name: Upload coverage to Codecov
               uses: codecov/codecov-action@671740ac38dd9b0130fbe1cec585b89eea48d3de
               with:
                   token: ${{ secrets.CODECOV_TOKEN }}
-                  files: ./coverage/coverage.json
+                  files: ./coverage/coverage-final.json
+                  disable_search: true
                   fail_ci_if_error: true
 
     e2e:

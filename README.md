@@ -65,6 +65,8 @@ I built a minimalistic expense tracker and analyzer that allows users to:
 - **Playwright (E2E)**  
   Chosen for end-to-end testing because of its simplicity and reliability.
 
+Codecov targets 80% project coverage with a 1% tolerance and 90% patch coverage, as configured in [codecov.yml](./codecov.yml).
+
 ### Backend
 
 No backend is currently implemented due to the simplicity of the app and the lack of complex business logic.

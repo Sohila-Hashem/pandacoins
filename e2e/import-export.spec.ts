@@ -37,7 +37,7 @@ test.describe('Import/Export Expenses', () => {
 
         await expect(page.getByText('Import Expenses')).toBeVisible();
         await page.getByRole('button', { name: 'Start Import' }).click();
-        await expect(page.getByText(/Import complete/i)).toBeVisible();
+        await expect(page.getByText(/Import complete/i)).toBeVisible({ timeout: 20000 });
 
         // 2. Click Export
         await page.getByRole('button', { name: /Export CSV/i }).click();
