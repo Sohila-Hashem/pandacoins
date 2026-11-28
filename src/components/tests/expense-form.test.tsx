@@ -6,6 +6,7 @@ import userEvent from '@testing-library/user-event';
 import { useCustomCategories } from '@/hooks/use-custom-categories';
 
 import { CURRENCIES } from '@/lib/constants';
+import { LocaleProvider } from '@/i18n';
 
 vi.mock('@/hooks/use-custom-categories', () => ({
     useCustomCategories: vi.fn(),
@@ -41,6 +42,25 @@ describe('ExpenseForm', () => {
         render(<ExpenseForm onAddExpense={() => { }} currency={mockCurrency} />);
         expect(screen.getByLabelText(/Description/i)).toBeInTheDocument();
         expect(screen.getByLabelText(/Amount/i)).toBeInTheDocument();
+    });
+
+    it('sets Arabic direction on the form, inputs, and category dropdown', async () => {
+        const user = userEvent.setup();
+        render(
+            <LocaleProvider locale="ar">
+                <ExpenseForm onAddExpense={() => { }} currency={mockCurrency} />
+            </LocaleProvider>,
+        );
+
+        const form = screen.getByRole('form', { name: 'إضافة نفقة' });
+        expect(form).toHaveAttribute('dir', 'rtl');
+        expect(screen.getByLabelText('الوصف')).toHaveAttribute('dir', 'rtl');
+        expect(screen.getByLabelText(/المبلغ/)).toHaveAttribute('dir', 'rtl');
+
+        const categoryTrigger = screen.getByRole('combobox', { name: 'اختر فئة' });
+        expect(categoryTrigger).toHaveAttribute('dir', 'rtl');
+        await user.click(categoryTrigger);
+        expect(await screen.findByRole('listbox')).toHaveAttribute('dir', 'rtl');
     });
 
     it('shows validation errors on empty submit', async () => {

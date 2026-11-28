@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import { CURRENCIES } from '@/lib/constants';
 import type { Expense } from '@/domain/expense';
+import { LocaleProvider } from '@/i18n';
 
 // Mock ResizeObserver
 globalThis.ResizeObserver = class ResizeObserver {
@@ -148,6 +149,16 @@ describe('ExpenseTable', () => {
         // Expect format like $1,070.00
         // Limit fraction digits is 0-2, so for integer it might be $1,070
         expect(screen.getByText((content) => content.includes('1,070'))).toBeInTheDocument();
+    });
+
+    it('sets the table direction to RTL for Arabic', () => {
+        const { container } = render(
+            <LocaleProvider locale="ar">
+                <TestWrapper expenses={mockExpenses} currency={mockCurrency} />
+            </LocaleProvider>,
+        );
+
+        expect(container.querySelector('[data-slot="table"]')).toHaveAttribute('dir', 'rtl');
     });
 
     it('renders both month and category filter selects', () => {

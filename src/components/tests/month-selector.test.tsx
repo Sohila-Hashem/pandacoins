@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { MonthSelector } from '@/components/month-selector';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
+import { LocaleProvider } from '@/i18n';
 
 // ─── Mock setSelectedMonth ──────────────────────────────────────────────────────
 const mockSetSelectedMonth = vi.fn();
@@ -26,6 +27,24 @@ describe('MonthSelector', () => {
   it('renders the selected month', () => {
     renderMonthSelector(availableMonths, selectedMonth);
     expect(screen.getByText('February 2022')).toBeInTheDocument();
+  });
+
+  it('sets Arabic direction on the month dropdown trigger and menu', async () => {
+    const user = userEvent.setup();
+    render(
+      <LocaleProvider locale="ar">
+        <MonthSelector
+          availableMonths={availableMonths}
+          selectedMonth={selectedMonth}
+          setSelectedMonth={mockSetSelectedMonth}
+        />
+      </LocaleProvider>,
+    );
+
+    const trigger = screen.getByRole('combobox', { name: 'اختر شهرًا' });
+    expect(trigger).toHaveAttribute('dir', 'rtl');
+    await user.click(trigger);
+    expect(await screen.findByRole('listbox')).toHaveAttribute('dir', 'rtl');
   });
 
   it('opens the month selector when the trigger is clicked', async () => {
