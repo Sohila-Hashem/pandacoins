@@ -8,6 +8,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { CURRENCIES, type Currency } from "@/lib/constants";
+import { getIntlLocale, useI18n } from "@/i18n";
 
 interface CurrencySelectorProps {
     currency: Currency;
@@ -18,6 +19,9 @@ export function CurrencySelector({
     currency,
     onCurrencyChange,
 }: CurrencySelectorProps) {
+    const { t, locale } = useI18n();
+    const currencyNames = new Intl.DisplayNames([getIntlLocale(locale)], { type: "currency" });
+
     return (
         <motion.div
             className="flex items-center gap-2"
@@ -39,13 +43,13 @@ export function CurrencySelector({
                     if (selected) onCurrencyChange(selected);
                 }}
             >
-                <SelectTrigger className="w-[180px]" aria-label="Currency">
+                <SelectTrigger className="w-[180px]" aria-label={t("currency")}>
                     <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                     {CURRENCIES.map((curr) => (
-                        <SelectItem key={curr.code} value={curr.code} aria-label={curr.name}>
-                            {curr.symbol} {curr.code} - {curr.name}
+                        <SelectItem key={curr.code} value={curr.code} aria-label={currencyNames.of(curr.code) ?? curr.name}>
+                            {curr.symbol} {curr.code} - {currencyNames.of(curr.code) ?? curr.name}
                         </SelectItem>
                     ))}
                 </SelectContent>

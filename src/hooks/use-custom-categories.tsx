@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode, useMemo } from "react";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n";
 import {
     getCustomCategories,
     addCustomCategory,
@@ -19,6 +20,7 @@ interface CustomCategoriesContextType {
 const CustomCategoriesContext = createContext<CustomCategoriesContextType | undefined>(undefined);
 
 export function CustomCategoriesProvider({ children }: { readonly children: ReactNode }) {
+    const { t, localizeError } = useI18n();
     const [customCategories, setCustomCategories] = useState<string[]>([]);
     const [isInitialized, setIsInitialized] = useState(false);
 
@@ -27,10 +29,10 @@ export function CustomCategoriesProvider({ children }: { readonly children: Reac
         if (result.success && result.data) {
             setCustomCategories(result.data);
         } else if (result.error) {
-            toast.error(result.error ?? "Failed to load custom categories");
+            toast.error(localizeError(result.error, "failedLoadCategories"));
         }
         setIsInitialized(true);
-    }, []);
+    }, [t]);
 
     const add = useCallback((category: string) => {
         const trimmed = category.trim();
@@ -38,42 +40,42 @@ export function CustomCategoriesProvider({ children }: { readonly children: Reac
 
         const result = addCustomCategory(trimmed);
         if (result.error) {
-            toast.error(result.error ?? "Failed to add category");
+            toast.error(localizeError(result.error, "failedAddCategory"));
             return;
         }
 
         setCustomCategories((prev) => [...prev, trimmed]);
-        toast.success("Category added!");
-    }, []);
+        toast.success(t("categoryAdded"));
+    }, [t]);
 
     const remove = useCallback((category: string) => {
         const result = deleteCustomCategory(category);
         if (result.error) {
-            toast.error(result.error ?? "Failed to delete category");
+            toast.error(localizeError(result.error, "failedDeleteCategory"));
             return;
         }
         setCustomCategories((prev) => prev.filter((c) => c !== category));
-        toast.success("Category deleted!");
-    }, []);
+        toast.success(t("categoryDeleted"));
+    }, [t]);
 
     const update = useCallback((oldName: string, newName: string) => {
         const result = updateCustomCategory(oldName, newName);
         if (result.error) {
-            toast.error(result.error ?? "Failed to update category");
+            toast.error(localizeError(result.error, "failedUpdateCategory"));
             return;
         }
         setCustomCategories((prev) => prev.map((c) => (c === oldName ? newName : c)));
-        toast.success("Category updated!");
-    }, []);
+        toast.success(t("categoryUpdated"));
+    }, [t]);
 
     const refresh = useCallback(() => {
         const result = getCustomCategories();
         if (result.success && result.data) {
             setCustomCategories(result.data);
         } else if (result.error) {
-            toast.error(result.error ?? "Failed to load custom categories");
+            toast.error(localizeError(result.error, "failedLoadCategories"));
         }
-    }, []);
+    }, [t]);
 
     const providerData = useMemo(() => ({
         customCategories,

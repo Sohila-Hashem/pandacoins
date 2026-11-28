@@ -1,5 +1,5 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select";
-import { format } from "date-fns";
+import { useI18n } from "@/i18n";
 
 interface MonthSelectorProps {
   readonly availableMonths: string[];
@@ -8,20 +8,22 @@ interface MonthSelectorProps {
 }
 
 export function MonthSelector({ availableMonths, selectedMonth, setSelectedMonth }: MonthSelectorProps) {
+  const { t, formatDate } = useI18n();
+
   return (
     <Select value={selectedMonth} onValueChange={setSelectedMonth}>
-      <SelectTrigger className="flex-1" aria-label="Select a month">
-        <SelectValue placeholder="Select a month" />
+      <SelectTrigger className="flex-1" aria-label={t("selectMonth")}>
+        <SelectValue placeholder={t("selectMonth")} />
       </SelectTrigger>
       <SelectContent>
         {availableMonths.length === 0 ? (
           <SelectItem value="none" disabled>
-            No expenses yet
+            {t("noExpensesYet")}
           </SelectItem>
         ) : (
           availableMonths.map((month) => (
             <SelectItem key={month} value={month}>
-              {format(new Date(month + "-01"), "MMMM yyyy")}
+              {formatDate(new Date(month + "-01"), "MMMM yyyy")}
             </SelectItem>
           ))
         )}

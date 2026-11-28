@@ -13,6 +13,7 @@ import {
 import { DeleteCustomCategoryDialog } from "./delete-custom-category-dialog";
 import { AddCustomCategoryDialog } from "./add-custom-category-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { useI18n } from "@/i18n";
 
 
 interface CustomCategoriesManagerProps {
@@ -20,6 +21,7 @@ interface CustomCategoriesManagerProps {
 }
 
 export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCategoriesManagerProps) {
+    const { t, formatNumber } = useI18n();
     const {
         customCategories,
         add: onAddCustomCategory,
@@ -60,7 +62,7 @@ export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCatego
         if (!editingCategory) return
         const trimmedNewName = editInput.trim();
         if (!trimmedNewName) {
-            setEditError("Category name cannot be empty.");
+            setEditError(t("categoryNameEmpty"));
             return;
         }
         if (trimmedNewName === editingCategory) {
@@ -102,11 +104,7 @@ export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCatego
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, type: "spring", delay: 0.1 }}
         >
-            <motion.div
-                className="h-full"
-                whileHover={{ scale: 1.02 }}
-                transition={{ type: "spring", stiffness: 300 }}
-            >
+            <div className="h-full">
                 <Card className="p-4 h-full flex flex-col">
                     <div className="flex flex-col space-y-1 px-2">
                         <div className="flex items-center justify-between">
@@ -117,11 +115,11 @@ export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCatego
                                 >
                                     <Tag className="size-4 text-primary" />
                                 </motion.div>
-                                <h3 className="text-lg font-semibold">My Categories</h3>
+                                <h3 className="text-lg font-semibold">{t("myCategories")}</h3>
                             </div>
                             <AddCustomCategoryDialog dialogOpen={dialogOpen} handleDialogOpenChange={handleDialogOpenChange} newCategoryInput={newCategoryInput} setNewCategoryInput={setNewCategoryInput} newCategoryError={newCategoryError} setNewCategoryError={setNewCategoryError} handleAddCustomCategory={onAddCustomCategory} />
                         </div>
-                        <p className="text-sm text-muted-foreground">Manage your custom categories</p>
+                        <p className="text-sm text-muted-foreground">{t("manageCategories")}</p>
                     </div>
 
 
@@ -136,16 +134,16 @@ export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCatego
                                 >
                                     <BookAlertIcon className="w-8 h-8 text-muted-foreground/40" />
                                 </motion.div>
-                                <p className="italic text-sm text-center font-medium">No custom categories yet</p>
+                                <p className="italic text-sm text-center font-medium">{t("noCustomCategories")}</p>
                                 <p className="text-xs text-center text-muted-foreground/60 max-w-[200px]">
-                                    Use the "+" button above to start organizing your spending.
+                                    {t("addCategoryHint")}
                                 </p>
                             </div>
                         ) : (
                             <ScrollArea className="flex-1 -mx-2 px-2 min-h-0">
                                 <div className="space-y-1.5 pb-4">
                                     <AnimatePresence mode="popLayout">
-                                        <p className="text-sm text-muted-foreground text-end px-2">Total: {customCategories.length}</p>
+                                        <p className="text-sm text-muted-foreground text-end px-2">{t("countTotal", { count: formatNumber(customCategories.length) })}</p>
                                         {customCategories.map((customCategory) => (
                                             <motion.div
                                                 key={customCategory}
@@ -154,7 +152,7 @@ export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCatego
                                                 animate={{ opacity: 1, y: 0 }}
                                                 exit={{ opacity: 0, x: -20 }}
                                                 transition={{ duration: 0.2 }}
-                                                className="group flex items-center gap-2 rounded-md p-2 bg-muted transition-all hover:bg-accent/50"
+                                                className="flex items-center gap-2 rounded-md p-2 bg-muted"
                                             >
                                                 {editingCategory === customCategory ? (
                                                     <div className="flex-1 space-y-1">
@@ -183,14 +181,14 @@ export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCatego
                                                                         type="button"
                                                                         variant="ghost"
                                                                         size="sm"
-                                                                        className="h-6 w-6 p-0 text-green-600 hover:text-green-700 hover:bg-green-100 dark:hover:bg-green-900/30"
+                                                                        className="h-6 w-6 p-0 text-green-600 hover:text-green-600 hover:bg-transparent dark:hover:bg-transparent"
                                                                         onClick={handleSaveEdit}
-                                                                        aria-label="Save category name"
+                                                                        aria-label={t("saveCategoryName")}
                                                                     >
                                                                         <Check className="size-4" />
                                                                     </Button>
                                                                 </TooltipTrigger>
-                                                                <TooltipContent side="top">Save</TooltipContent>
+                                                                <TooltipContent side="top">{t("save")}</TooltipContent>
                                                             </Tooltip>
                                                             <Tooltip>
                                                                 <TooltipTrigger asChild>
@@ -198,14 +196,14 @@ export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCatego
                                                                         type="button"
                                                                         variant="ghost"
                                                                         size="sm"
-                                                                        className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+                                                                        className="h-6 w-6 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"
                                                                         onClick={handleCancelEdit}
-                                                                        aria-label="Cancel editing"
+                                                                        aria-label={t("cancelEditing")}
                                                                     >
                                                                         <X className="size-4" />
                                                                     </Button>
                                                                 </TooltipTrigger>
-                                                                <TooltipContent side="top">Cancel</TooltipContent>
+                                                                <TooltipContent side="top">{t("cancel")}</TooltipContent>
                                                             </Tooltip>
                                                         </div>
                                                         {editError && (
@@ -222,14 +220,14 @@ export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCatego
                                                                         type="button"
                                                                         variant="ghost"
                                                                         size="sm"
-                                                                        className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
+                                                                        className="h-6 w-6 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"
                                                                         onClick={() => handleStartEdit(customCategory)}
-                                                                        aria-label={`Edit ${customCategory} category`}
+                                                                        aria-label={t("editCategory", { name: customCategory })}
                                                                     >
                                                                         <Pencil className="size-4" />
                                                                     </Button>
                                                                 </TooltipTrigger>
-                                                                <TooltipContent side="top">Rename</TooltipContent>
+                                                                <TooltipContent side="top">{t("rename")}</TooltipContent>
                                                             </Tooltip>
                                                             <Tooltip>
                                                                 <TooltipTrigger asChild>
@@ -237,14 +235,14 @@ export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCatego
                                                                         type="button"
                                                                         variant="ghost"
                                                                         size="sm"
-                                                                        className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                                                                        className="h-6 w-6 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"
                                                                         onClick={() => handleDeleteClick(customCategory)}
-                                                                        aria-label={`Delete ${customCategory} category`}
+                                                                        aria-label={t("deleteCategory", { name: customCategory })}
                                                                     >
                                                                         <Trash2 className="size-4" />
                                                                     </Button>
                                                                 </TooltipTrigger>
-                                                                <TooltipContent side="top">Delete</TooltipContent>
+                                                                <TooltipContent side="top">{t("delete")}</TooltipContent>
                                                             </Tooltip>
                                                         </div>
                                                     </>
@@ -264,7 +262,7 @@ export function CustomCategoriesManager({ onUpdateCustomCategory }: CustomCatego
                         onConfirm={handleConfirmDelete}
                     />
                 </Card>
-            </motion.div>
+            </div>
         </motion.div>
     );
 }

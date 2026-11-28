@@ -20,6 +20,7 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useI18n } from "@/i18n";
 
 interface ExpenseDataActionsProps {
     readonly onImportSuccess?: () => void;
@@ -34,6 +35,7 @@ export function ExpenseDataActions({
     filters,
     fileName
 }: ExpenseDataActionsProps) {
+    const { t, formatNumber, localizeError } = useI18n();
     const [isExporting, setIsExporting] = React.useState(false);
     const [isImporting, setIsImporting] = React.useState(false);
     const [showOptions, setShowOptions] = React.useState(false);
@@ -46,12 +48,12 @@ export function ExpenseDataActions({
         setIsExporting(true);
 
         toast.promise(exportExpenses(filters, fileName), {
-            loading: 'Preparing your export...',
+            loading: t("preparingExport"),
             success: (data) => {
                 if (data.error) throw new Error(data.error);
-                return 'Expenses exported successfully!';
+                return t("exportSuccess");
             },
-            error: (err) => err.message,
+            error: (err) => localizeError(err.message, "failedExportExpenses"),
             finally: () => setIsExporting(false)
         });
     };
@@ -59,7 +61,7 @@ export function ExpenseDataActions({
     const handleExportClick = (e: React.MouseEvent) => {
         e.preventDefault();
         if (totalExpensesCount === 0) {
-            toast.error("No expenses found to export.");
+            toast.error(t("noExpensesToExport"));
             return;
         }
         setShowExportConfirm(true);
@@ -79,25 +81,30 @@ export function ExpenseDataActions({
         if (!pendingFile) return;
 
         setIsImporting(true);
-        const loadingToast = toast.loading(`Importing ${pendingFile.name}...`);
+        const loadingToast = toast.loading(t("importingFile", { name: pendingFile.name }));
 
         try {
             const result = await importExpenses(pendingFile, options);
 
             if (result.success) {
-                const skippedRowsMsg = result.skippedCount > 0 ? `Skipped ${result.skippedCount} invalid rows.` : '';
-                const successMessageDescription = `Added ${result.count} expenses. ${skippedRowsMsg}`;
-                toast.success(`Import complete!`, {
+                const skippedRowsMsg = result.skippedCount > 0
+                    ? t("skippedRows", { count: formatNumber(result.skippedCount) })
+                    : "";
+                const successMessageDescription = t("importSummary", {
+                    count: formatNumber(result.count),
+                    skipped: skippedRowsMsg,
+                });
+                toast.success(t("importComplete"), {
                     id: loadingToast,
                     description: successMessageDescription,
                 });
                 onImportSuccess?.();
             } else {
-                toast.error(result.error || 'Import failed', { id: loadingToast });
+                toast.error(localizeError(result.error, "importFailed"), { id: loadingToast });
             }
         } catch (error) {
             console.error(error);
-            toast.error('An unexpected error occurred during import.', { id: loadingToast });
+            toast.error(t("unexpectedImportError"), { id: loadingToast });
         } finally {
             setIsImporting(false);
             setPendingFile(null);
@@ -126,18 +133,18 @@ export function ExpenseDataActions({
                                 fileInputRef.current?.click();
                             }}
                             disabled={isImporting}
-                            className="rounded-xl border-border px-4 py-2 h-10 transition-all duration-300 hover:bg-primary/5 hover:text-primary hover:border-primary/30 group"
+                            className="rounded-xl border-border px-4 py-2 h-10 hover:bg-background hover:text-foreground"
                         >
                             {isImporting ? (
-                                <Loader2 className="w-4 h-4 mr-2 animate-spin text-primary" />
+                                <Loader2 className="w-4 h-4 me-2 animate-spin text-primary" />
                             ) : (
-                                <Upload className="w-4 h-4 mr-2 transition-transform group-hover:-translate-y-1 text-primary" />
+                                <Upload className="w-4 h-4 me-2 text-primary" />
                             )}
-                            Import CSV
+                            {t("importCsv")}
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="top">
-                        <p>Upload expenses from a CSV file</p>
+                        <p>{t("uploadCsv")}</p>
                     </TooltipContent>
                 </Tooltip>
 
@@ -149,18 +156,18 @@ export function ExpenseDataActions({
                             size="sm"
                             onClick={handleExportClick}
                             disabled={isExporting}
-                            className="rounded-xl border-border px-4 py-2 h-10 transition-all duration-300 hover:bg-primary/5 hover:text-primary hover:border-primary/30 group"
+                            className="rounded-xl border-border px-4 py-2 h-10 hover:bg-background hover:text-foreground"
                         >
                             {isExporting ? (
-                                <Loader2 className="w-4 h-4 mr-2 animate-spin text-primary" />
+                                <Loader2 className="w-4 h-4 me-2 animate-spin text-primary" />
                             ) : (
-                                <Download className="w-4 h-4 mr-2 transition-transform group-hover:translate-y-1 text-primary" />
+                                <Download className="w-4 h-4 me-2 text-primary" />
                             )}
-                            Export CSV
+                            {t("exportCsv")}
                         </Button>
                     </TooltipTrigger>
                     <TooltipContent side="top">
-                        <p>Download your expenses as CSV</p>
+                        <p>{t("downloadCsv")}</p>
                     </TooltipContent>
                 </Tooltip>
 
@@ -177,17 +184,17 @@ export function ExpenseDataActions({
                 <AlertDialog open={showExportConfirm} onOpenChange={setShowExportConfirm}>
                     <AlertDialogContent>
                         <AlertDialogHeader>
-                            <AlertDialogTitle>Confirm Export</AlertDialogTitle>
+                            <AlertDialogTitle>{t("confirmExport")}</AlertDialogTitle>
                             <AlertDialogDescription asChild>
                                 <div className="space-y-3">
-                                    <p>You are about to export <strong>{totalExpensesCount}</strong> transactions to a CSV file.</p>
+                                    <p>{t("exportDescription", { count: formatNumber(totalExpensesCount) })}</p>
                                 </div>
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
                             <AlertDialogAction onClick={handleExportConfirm}>
-                                Export Now
+                                {t("exportNow")}
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>

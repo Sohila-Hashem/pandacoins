@@ -9,6 +9,7 @@ import { type Currency } from "@/lib/constants";
 import { type Expense } from "@/domain/expense";
 import { generateMonthComparison } from "@/domain/compare";
 import { MonthSelector } from "./month-selector";
+import { useI18n } from "@/i18n";
 
 interface MonthComparisonProps {
     expenses: Expense[];
@@ -16,6 +17,7 @@ interface MonthComparisonProps {
 }
 
 export function MonthComparison({ expenses, currency }: MonthComparisonProps) {
+    const { locale, t } = useI18n();
     const [selectedMonth, setSelectedMonth] = useState<string>("");
     const [comparison, setComparison] = useState<string>("");
     const [isGenerating, setIsGenerating] = useState(false);
@@ -39,7 +41,8 @@ export function MonthComparison({ expenses, currency }: MonthComparisonProps) {
             const generatedComparison = generateMonthComparison(
                 expenses,
                 selectedMonth,
-                currency.code
+                currency.code,
+                locale
             );
             setComparison(generatedComparison);
             setIsGenerating(false);
@@ -50,16 +53,12 @@ export function MonthComparison({ expenses, currency }: MonthComparisonProps) {
         <motion.div
             className="h-full"
             role="region"
-            aria-label="Monthly Comparison"
+            aria-label={t("monthlyComparison")}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.3 }}
         >
-            <motion.div
-                className="h-full"
-                whileHover={{ scale: 1.02 }}
-                transition={{ type: "spring", stiffness: 300 }}
-            >
+            <div className="h-full">
                 <Card className="p-4 sm:p-6 h-full flex flex-col">
                     <div className="space-y-4">
                         <motion.div
@@ -74,11 +73,11 @@ export function MonthComparison({ expenses, currency }: MonthComparisonProps) {
                             >
                                 <ArrowLeftRight className="h-5 w-5 text-accent" />
                             </motion.div>
-                            <h2 className="text-xl font-semibold">Compare Months</h2>
+                            <h2 className="text-xl font-semibold">{t("compareMonths")}</h2>
                         </motion.div>
 
                         <p className="text-sm text-muted-foreground">
-                            Compare your selected month with the previous month
+                            {t("compareDescription")}
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-3">
@@ -88,16 +87,17 @@ export function MonthComparison({ expenses, currency }: MonthComparisonProps) {
                                 onClick={handleGenerateComparison}
                                 disabled={!selectedMonth || isGenerating}
                                 variant="secondary"
+                                className="hover:bg-secondary"
                             >
                                 {isGenerating ? (
                                     <>
-                                        <Sparkles className="mr-2 h-4 w-4 animate-spin" />
-                                        Compare
+                                        <Sparkles className="me-2 h-4 w-4 animate-spin" />
+                                        {t("compare")}
                                     </>
                                 ) : (
                                     <>
-                                        <Sparkles className="mr-2 h-4 w-4" />
-                                        Compare
+                                        <Sparkles className="me-2 h-4 w-4" />
+                                        {t("compare")}
                                     </>
                                 )}
                             </Button>
@@ -107,7 +107,7 @@ export function MonthComparison({ expenses, currency }: MonthComparisonProps) {
                             <div className="py-8 flex flex-col items-center gap-3">
                                 <LoadingSpinner />
                                 <p className="text-sm text-muted-foreground">
-                                    Crunching the numbers...
+                                    {t("crunchingNumbers")}
                                 </p>
                             </div>
                         )}
@@ -119,7 +119,7 @@ export function MonthComparison({ expenses, currency }: MonthComparisonProps) {
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ duration: 0.5 }}
                             >
-                                <p aria-label="Comparison Report" className="whitespace-pre-wrap text-sm leading-relaxed">
+                                <p aria-label={t("comparisonReport")} className="whitespace-pre-wrap text-sm leading-relaxed">
                                     {comparison}
                                 </p>
                             </motion.div>
@@ -132,12 +132,12 @@ export function MonthComparison({ expenses, currency }: MonthComparisonProps) {
                                 animate={{ opacity: 1 }}
                                 transition={{ delay: 0.2 }}
                             >
-                                Click "Compare" to see how this month stacks up against the previous one 📊
+                                {t("clickCompare")}
                             </motion.div>
                         )}
                     </div>
                 </Card>
-            </motion.div>
+            </div>
         </motion.div>
     );
 }

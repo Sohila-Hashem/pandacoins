@@ -8,6 +8,7 @@ import { type Currency } from "@/lib/constants";
 import { type Expense, getAvailableMonths } from "@/domain/expense";
 import { generateMonthlyReport } from "@/domain/aggregate";
 import { MonthSelector } from "./month-selector";
+import { useI18n } from "@/i18n";
 
 interface MonthlyReportProps {
     expenses: Expense[];
@@ -15,6 +16,7 @@ interface MonthlyReportProps {
 }
 
 export function MonthlyReport({ expenses, currency }: MonthlyReportProps) {
+    const { locale, t } = useI18n();
     const [selectedMonth, setSelectedMonth] = useState<string>("");
     const [report, setReport] = useState<string>("");
     const [isGenerating, setIsGenerating] = useState(false);
@@ -32,7 +34,8 @@ export function MonthlyReport({ expenses, currency }: MonthlyReportProps) {
             const generatedReport = generateMonthlyReport(
                 expenses,
                 selectedMonth,
-                currency.code
+                currency.code,
+                locale
             );
             setReport(generatedReport);
             setIsGenerating(false);
@@ -43,16 +46,12 @@ export function MonthlyReport({ expenses, currency }: MonthlyReportProps) {
         <motion.div
             className="h-full"
             role="region"
-            aria-label="Monthly Report"
+            aria-label={t("monthlyReport")}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.2 }}
         >
-            <motion.div
-                className="h-full"
-                whileHover={{ scale: 1.02 }}
-                transition={{ type: "spring", stiffness: 300 }}
-            >
+            <div className="h-full">
                 <Card className="p-4 sm:p-6 h-full flex flex-col">
                     <div className="space-y-4">
                         <motion.div
@@ -67,11 +66,11 @@ export function MonthlyReport({ expenses, currency }: MonthlyReportProps) {
                             >
                                 <FileText className="h-5 w-5 text-primary" />
                             </motion.div>
-                            <h2 className="text-lg font-semibold">Monthly Report</h2>
+                            <h2 className="text-lg font-semibold">{t("monthlyReport")}</h2>
                         </motion.div>
 
                         <p className="text-sm text-muted-foreground">
-                            Get a detailed breakdown of your spending for the selected month.
+                            {t("monthlyReportDescription")}
                         </p>
 
                         <div className="flex flex-col sm:flex-row gap-3">
@@ -80,16 +79,17 @@ export function MonthlyReport({ expenses, currency }: MonthlyReportProps) {
                             <Button
                                 onClick={handleGenerateReport}
                                 disabled={!selectedMonth || isGenerating}
+                                className="hover:bg-primary"
                             >
                                 {isGenerating ? (
                                     <>
-                                        <Sparkles className="mr-2 h-4 w-4 animate-spin" />
-                                        Generate
+                                        <Sparkles className="me-2 h-4 w-4 animate-spin" />
+                                        {t("generate")}
                                     </>
                                 ) : (
                                     <>
-                                        <Sparkles className="mr-2 h-4 w-4" />
-                                        Generate
+                                        <Sparkles className="me-2 h-4 w-4" />
+                                        {t("generate")}
                                     </>
                                 )}
                             </Button>
@@ -99,7 +99,7 @@ export function MonthlyReport({ expenses, currency }: MonthlyReportProps) {
                             <div className="py-8 flex flex-col items-center gap-3">
                                 <LoadingSpinner />
                                 <p className="text-sm text-muted-foreground">
-                                    Analyzing your spending patterns...
+                                    {t("analyzingSpending")}
                                 </p>
                             </div>
                         )}
@@ -124,12 +124,12 @@ export function MonthlyReport({ expenses, currency }: MonthlyReportProps) {
                                 animate={{ opacity: 1 }}
                                 transition={{ delay: 0.2 }}
                             >
-                                Click "Generate" to see your monthly insights ✨
+                                {t("clickGenerateReport")}
                             </motion.div>
                         )}
                     </div>
                 </Card>
-            </motion.div>
+            </div>
         </motion.div>
     );
 }

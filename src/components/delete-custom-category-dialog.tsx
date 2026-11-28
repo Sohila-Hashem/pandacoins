@@ -9,6 +9,7 @@ import {
     AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Trash2 } from "lucide-react";
+import { useI18n } from "@/i18n";
 
 export type DeleteCustomCategoryDialogProps = {
     readonly open: boolean;
@@ -23,30 +24,30 @@ export function DeleteCustomCategoryDialog({
     categoryName,
     onConfirm,
 }: DeleteCustomCategoryDialogProps) {
+    const { t } = useI18n();
+
     return (
         <AlertDialog open={open} onOpenChange={onOpenChange}>
             <AlertDialogContent className="sm:max-w-sm">
                 <AlertDialogHeader>
                     <AlertDialogTitle className="flex items-center gap-2 text-base">
                         <Trash2 className="size-4 text-destructive" />
-                        Delete Category
+                        {t("deleteCategoryTitle")}
                     </AlertDialogTitle>
                     <AlertDialogDescription className="text-sm text-start">
-                        Are you sure you want to delete{" "}
-                        <span className="font-semibold">"{categoryName}"</span>?
+                        {t("confirmDeleteCategory", { name: categoryName })}
                         <br />
                         <br />
-                        This will <strong>NOT</strong> affect any existing expenses that use
-                        this category.
+                        {t("deleteCategoryWarning")}
                     </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
                     <AlertDialogAction
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         onClick={onConfirm}
                     >
-                        Delete
+                        {t("delete")}
                     </AlertDialogAction>
                 </AlertDialogFooter>
             </AlertDialogContent>

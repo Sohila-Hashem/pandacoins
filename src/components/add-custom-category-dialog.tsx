@@ -16,7 +16,7 @@ import {
 import { PlusCircle, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-
+import { useI18n } from "@/i18n";
 export type AddCustomCategoryDialogProps = {
   readonly dialogOpen: boolean;
   readonly handleDialogOpenChange: (open: boolean) => void;
@@ -27,10 +27,12 @@ export type AddCustomCategoryDialogProps = {
   readonly handleAddCustomCategory: (category: string) => void;
 }
 export function AddCustomCategoryDialog({ dialogOpen, handleDialogOpenChange, newCategoryInput, setNewCategoryInput, newCategoryError, setNewCategoryError, handleAddCustomCategory }: AddCustomCategoryDialogProps) {
+  const { t } = useI18n();
+
   const onSave = () => {
     const trimmed = newCategoryInput.trim();
     if (!trimmed) {
-      setNewCategoryError("Category name cannot be empty.");
+      setNewCategoryError(t("categoryNameEmpty"));
       return;
     }
     handleAddCustomCategory(trimmed);
@@ -47,30 +49,30 @@ export function AddCustomCategoryDialog({ dialogOpen, handleDialogOpenChange, ne
             type="button"
             variant="ghost"
             size="sm"
-            className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground"
-            aria-label="Add custom category"
+            className="h-6 w-6 p-0 text-muted-foreground hover:text-muted-foreground hover:bg-transparent dark:hover:bg-transparent"
+            aria-label={t("addCustomCategory")}
           >
             <PlusCircle className="size-4" />
           </Button>
         </DialogTrigger>
       </TooltipTrigger>
-      <TooltipContent side="top">Add custom category</TooltipContent>
+      <TooltipContent side="top">{t("addCustomCategory")}</TooltipContent>
     </Tooltip>
     <DialogContent className="sm:max-w-sm">
       <DialogHeader>
         <DialogTitle className="flex items-center gap-2 text-base">
           <Tag className="size-4" />
-          New Category
+          {t("newCategory")}
         </DialogTitle>
         <DialogDescription className="text-sm text-start">
-          Create a custom category for your expenses.
+          {t("createCustomCategory")}
         </DialogDescription>
       </DialogHeader>
       <div className="space-y-2">
         <Input
           id="new-category-input"
           className="text-sm"
-          placeholder="e.g. Hobbies"
+          placeholder={t("categoryPlaceholder")}
           value={newCategoryInput}
           onChange={(e) => {
             setNewCategoryInput(e.target.value);
@@ -94,10 +96,10 @@ export function AddCustomCategoryDialog({ dialogOpen, handleDialogOpenChange, ne
           variant="outline"
           onClick={() => handleDialogOpenChange(false)}
         >
-          Cancel
+          {t("cancel")}
         </Button>
         <Button type="button" onClick={onSave}>
-          Add Category
+          {t("addCategory")}
         </Button>
       </DialogFooter>
     </DialogContent>

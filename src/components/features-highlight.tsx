@@ -12,61 +12,70 @@ import {
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { BetaBadge } from "./shared/badges";
+import { useI18n } from "@/i18n";
+import type { ReactNode } from "react";
+import type { MessageKey } from "@/i18n";
 
-const features = [
+const featureIcons: {
+    id: number;
+    icon: ReactNode;
+    title: MessageKey;
+    description: MessageKey;
+    badge?: ReactNode;
+}[] = [
     {
         id: 1,
         icon: <Zap className="w-8 h-8 text-primary" />,
-        title: "Extreme Simplicity",
-        description: "Designed for speed and ease of use. Track your expenses in seconds with zero friction."
+        title: "extremeSimplicity",
+        description: "extremeSimplicityDescription"
     },
     {
         id: 2,
         icon: <MousePointerClick className="w-8 h-8 text-blue-500" />,
-        title: "No Account Needed",
-        description: "Start tracking immediately with no sign-up, Get started in seconds."
+        title: "noAccountNeeded",
+        description: "noAccountNeededDescription"
     },
     {
         id: 3,
         icon: <Gift className="w-8 h-8 text-orange-500" />,
-        title: "100% Free",
-        description: "No hidden fees, no subscriptions, and no ads. Every single feature is completely free."
+        title: "completelyFree",
+        description: "completelyFreeDescription"
     },
     {
         id: 4,
         icon: <ShieldCheck className="w-8 h-8 text-secondary" />,
-        title: "Privacy First",
-        description: "Your financial data stays on your device. We don't track or sell your information."
+        title: "privacyFirst",
+        description: "privacyFirstDescription"
     },
     {
         id: 5,
         icon: <FileText className="w-8 h-8 text-accent" />,
-        title: "Straight to the Point",
-        description: "Text-based, human-readable analytics. No complex charts—just clear summaries of your spending."
+        title: "straightToPoint",
+        description: "straightToPointDescription"
     },
     {
         id: 6,
         icon: <Settings2 className="w-8 h-8 text-violet-500" />,
-        title: "Fully Customizable",
-        description: "Track in any currency and organize your spending with custom categories that fit your lifestyle."
+        title: "fullyCustomizable",
+        description: "fullyCustomizableDescription"
     },
     {
         id: 7,
         icon: <SmartphoneNfc className="w-8 h-8 text-emerald-500" />,
-        title: "Offline Support",
-        description: "Install it as a PWA and use it seamlessly without an internet connection. Your data stays with you, always."
+        title: "offlineSupport",
+        description: "offlineSupportDescription"
     },
     {
         id: 8,
         icon: <ArrowLeftRight className="w-8 h-8 text-rose-500" />,
-        title: "Trend Comparison",
-        description: "Compare months with a single click. Understand how your habits evolve over time."
+        title: "trendComparison",
+        description: "trendComparisonDescription"
     },
     {
         id: 9,
         icon: <Database className="w-8 h-8 text-indigo-500" />,
-        title: "Local Sovereignty",
-        description: "Export and import your data anytime. You are the master of your records.",
+        title: "localSovereignty",
+        description: "localSovereigntyDescription",
         badge: <BetaBadge />
     }
 ];
@@ -94,6 +103,13 @@ const itemVariants: Variants = {
 };
 
 export function FeaturesHighlight() {
+    const { t } = useI18n();
+    const features = featureIcons.map((feature) => ({
+        ...feature,
+        title: t(feature.title),
+        description: t(feature.description),
+    }));
+
     return (
         <section className="py-24 relative overflow-hidden">
             <div className="container mx-auto px-5 md:px-12 relative z-10">
@@ -105,7 +121,7 @@ export function FeaturesHighlight() {
                         viewport={{ once: true }}
                         transition={{ duration: 0.6 }}
                     >
-                        Master Your Money with <span className="text-primary italic">Simplicity</span>
+                        {t("masterMoneyWith")} <span className="text-primary italic">{t("simplicity")}</span>
                     </motion.h2>
                     <motion.p
                         className="text-lg text-muted-foreground"
@@ -114,7 +130,7 @@ export function FeaturesHighlight() {
                         viewport={{ once: true }}
                         transition={{ duration: 0.8, delay: 0.2 }}
                     >
-                        PandaCoins provides the tools you need to track, analyze, and optimize your spending with zero friction.
+                        {t("featureIntro")}
                     </motion.p>
                 </div>
 
@@ -136,7 +152,7 @@ export function FeaturesHighlight() {
                                     <p className="text-muted-foreground leading-relaxed">
                                         {feature.description}
                                     </p>
-                                    <div className="absolute top-4 right-4">
+                                    <div className="absolute top-4 end-4">
                                         {feature?.badge}
                                     </div>
                                 </CardContent>

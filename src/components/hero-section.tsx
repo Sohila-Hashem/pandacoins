@@ -1,14 +1,16 @@
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
-
-const features = [
-    { id: 1, color: "bg-primary shadow-[0_0_10px_rgba(var(--primary),0.5)]", text: "Zero Tracking", delay: 0 },
-    { id: 2, color: "bg-accent", text: "Offline First", delay: 0.1 },
-    { id: 3, color: "bg-secondary", text: "Smart Insights", delay: 0.2 },
-]
+import { useI18n } from "@/i18n";
 
 export function HeroSection() {
+    const { t } = useI18n();
+    const features = [
+        { id: 1, color: "bg-primary shadow-[0_0_10px_rgba(var(--primary),0.5)]", text: t("zeroTracking"), delay: 0 },
+        { id: 2, color: "bg-accent", text: t("offlineFirst"), delay: 0.1 },
+        { id: 3, color: "bg-secondary", text: t("smartInsights"), delay: 0.2 },
+    ];
+
     return (
         <section className="flex flex-col items-center justify-center text-center py-20 min-h-screen relative">
             <motion.div
@@ -18,25 +20,24 @@ export function HeroSection() {
                 className="space-y-6 max-w-4xl"
             >
                 <div className="inline-block px-4 py-1.5 mb-2 border border-primary/20 bg-primary/5 rounded-full text-primary text-sm font-medium">
-                    Your Personal Finance Companion
+                    {t("yourPersonalFinanceCompanion")}
                 </div>
 
                 <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight bg-clip-text text-transparent bg-linear-to-r from-foreground to-foreground/60 leading-tight">
-                    Where Did Your <br />
-                    <span className="text-primary italic">Money</span> Go?
+                    {t("heroTitleBefore")} <br />
+                    <span className="text-primary italic">{t("heroTitleHighlight")}</span> {t("heroTitleAfter")}
                 </h1>
 
                 <p className="text-xl text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                    Track every coin, discover hidden spending patterns, and take full control of your financial future.
-                    Simple, private, and always on your side.
+                    {t("heroDescription")}
                 </p>
 
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
                     <Button size="lg" className="rounded-full px-8 text-lg font-semibold h-14 cursor-pointer" asChild>
-                        <a href="#manage-expenses">Start Tracking Now</a>
+                        <a href="#manage-expenses">{t("startTrackingNow")}</a>
                     </Button>
                     <Button variant="outline" size="lg" className="rounded-full px-8 text-lg font-semibold h-14 cursor-pointer" asChild>
-                        <a href="#features">Explore Features</a>
+                        <a href="#features">{t("exploreFeatures")}</a>
                     </Button>
                 </div>
             </motion.div>
