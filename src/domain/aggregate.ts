@@ -1,7 +1,9 @@
 import { endOfMonth, format, getDaysInMonth, isWithinInterval, startOfMonth } from "date-fns";
 import type { Expense, ExpenseCategory } from "./expense";
 import { formatCurrency } from "@/lib/utils";
-import { BALANCED_SPENDING_MESSAGE, HIGH_SPENDING_MESSAGE, HIGH_SPENDING_THRESHOLD, LOW_SPENDING_MESSAGE, LOW_SPENDING_THRESHOLD, MEDIUM_SPENDING_MESSAGE, MEDIUM_SPENDING_THRESHOLD } from "@/lib/constants";
+import { HIGH_SPENDING_THRESHOLD, LOW_SPENDING_THRESHOLD, MEDIUM_SPENDING_THRESHOLD } from "@/lib/constants";
+import { getIntlLocale, getDateFnsLocale, getTranslatedCategory, type Locale } from "@/i18n";
+import { formatReportCount, reportTranslations } from "./report-translations";
 
 export interface TopCategory {
     category: ExpenseCategory;
@@ -23,11 +25,11 @@ export interface CategoryStats {
     percentage: number;
 }
 
-export function generateMonthlyReport(expenses: Expense[], month: string, currencyCode: string) {
+export function generateMonthlyReport(expenses: Expense[], month: string, currencyCode: string, locale: Locale = "en") {
     const monthDate = new Date(month + "-01");
     const monthExpenses = getMonthExpenses(expenses, month);
     const insights = generateReportInsightsData(monthExpenses, monthDate);
-    return generateReportInsights(insights, monthDate, currencyCode);
+    return generateReportInsights(insights, monthDate, currencyCode, locale);
 }
 
 export const generateReportInsightsData = (expenses: Expense[], monthDate: Date): ReportInsights => {
@@ -51,49 +53,47 @@ export const generateReportInsightsData = (expenses: Expense[], monthDate: Date)
 export function generateReportInsights(
     insights: ReportInsights,
     monthDate: Date,
-    currencyCode: string
+    currencyCode: string,
+    locale: Locale = "en"
 ): string {
+    const dateLocale = getDateFnsLocale(locale);
+    const monthName = format(monthDate, "MMMM yyyy", { locale: dateLocale });
+    const formatAmount = (amount: number) =>
+        formatCurrency(amount, currencyCode, getIntlLocale(locale));
+    const formatPercentage = (percentage: number) => {
+        const intlLocale = getIntlLocale(locale);
+        return new Intl.NumberFormat(intlLocale, { maximumFractionDigits: 1 }).format(percentage);
+    };
+    const translations = reportTranslations[locale].monthly;
 
     if (insights.total === 0) {
-        return `You didn't record any expenses for ${format(monthDate, "MMMM yyyy")}. Either you're living like a hermit or you forgot to track! 🏝️`;
+        return translations.empty(monthName);
     }
-
-    // Category breakdown
-    const categoryTotals = insights.categoryTotals;
 
     const topCategory = insights.topCategory;
     const topCategoryPercentage = insights.categoryPercentages.find((cat) => cat.category === topCategory.category)?.percentage || 0;
-    console.log(topCategoryPercentage);
+    const spendingLevel = topCategoryPercentage / 100 > HIGH_SPENDING_THRESHOLD ? "high"
+        : topCategoryPercentage / 100 > MEDIUM_SPENDING_THRESHOLD ? "medium"
+            : topCategoryPercentage / 100 > LOW_SPENDING_THRESHOLD ? "low"
+                : "balanced";
+    const translateCategory = (category: string) =>
+        locale === "ar" ? getTranslatedCategory(category, locale) : category;
+    const categories = getCategoriesTotalPercentage(insights.categoryTotals, insights.total)
+        .map(({ category, amount, percentage }) =>
+            translations.category(translateCategory(category), formatAmount(amount), formatPercentage(percentage)))
+        .join("");
 
-    const dailyAvg = insights.dailyAvg;
-
-    // Generate insights
-    let report = `📊 **${format(monthDate, "MMMM yyyy")} Money Snapshot**\n\n`;
-
-    report += `You spent a total of **${formatCurrency(insights.total, currencyCode)}** across ${insights.totalTransactions} transactions. `;
-    report += `That's an average of ${formatCurrency(dailyAvg, currencyCode)} per day.\n\n`;
-
-    report += `🎯 **Where It Went:**\n`;
-    report += `Your biggest spending category was **${topCategory.category}** at **${formatCurrency(topCategory.amount, currencyCode)}** `;
-    report += `(${topCategoryPercentage.toFixed(1)}% of your total). `;
-    if (topCategoryPercentage / 100 > HIGH_SPENDING_THRESHOLD) {
-        report += HIGH_SPENDING_MESSAGE;
-    } else if (topCategoryPercentage / 100 > MEDIUM_SPENDING_THRESHOLD) {
-        report += MEDIUM_SPENDING_MESSAGE;
-    } else if (topCategoryPercentage / 100 > LOW_SPENDING_THRESHOLD) {
-        report += LOW_SPENDING_MESSAGE;
-    } else {
-        report += BALANCED_SPENDING_MESSAGE;
-    }
-
-    // Category breakdown
-    const sortedCategories = getCategoriesTotalPercentage(categoryTotals, insights.total);
-    report += `📈 **Category Breakdown:**\n`;
-    sortedCategories.forEach(({ category, amount, percentage }) => {
-        report += `• ${category}: ${formatCurrency(amount, currencyCode)} (${percentage.toFixed(1)}%)\n`;
+    return translations.template({
+        month: monthName,
+        total: formatAmount(insights.total),
+        transactions: formatReportCount(insights.totalTransactions, locale, translations.transactions),
+        dailyAverage: formatAmount(insights.dailyAvg),
+        topCategory: translateCategory(topCategory.category),
+        topAmount: formatAmount(topCategory.amount),
+        topPercentage: formatPercentage(topCategoryPercentage),
+        spendingMessage: translations.spending[spendingLevel],
+        categories,
     });
-
-    return report;
 }
 
 export const getCategoriesTotal = (expenses: Expense[]) => {

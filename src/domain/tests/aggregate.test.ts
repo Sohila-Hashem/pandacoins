@@ -174,6 +174,39 @@ describe("generateMonthlyReport", () => {
         expect(report).toContain("living like a hermit");
     });
 
+    it("uses singular transaction wording in English", () => {
+        const report = generateMonthlyReport([mockExpenses[0]], month, currencyCode);
+
+        expect(report).toContain("across 1 transaction.");
+    });
+
+    it("keeps dynamic custom category names intact", () => {
+        const report = generateMonthlyReport([{ ...mockExpenses[0], category: "Hobbies {total}" }], month, currencyCode);
+
+        expect(report).toContain("**Hobbies {total}**");
+        expect(report).toContain("• Hobbies {total}:");
+    });
+
+    it.each([
+        [51, HIGH_SPENDING_MESSAGE],
+        [50, MEDIUM_SPENDING_MESSAGE],
+        [40, LOW_SPENDING_MESSAGE],
+        [30, BALANCED_SPENDING_MESSAGE],
+    ])("preserves spending thresholds at %i percent", (topAmount, expected) => {
+        const remainder = 100 - topAmount;
+        const share = Math.floor(remainder / 3);
+        const amounts = [topAmount, share, share, remainder - 2 * share];
+        const categories = ["Food", "Wearables", "Transport", "Other"];
+        const expenses = amounts.map((amount, index) => ({
+            ...mockExpenses[0],
+            category: categories[index],
+            amount,
+        }));
+        const report = generateMonthlyReport(expenses, month, currencyCode);
+
+        expect(report).toContain(expected);
+    });
+
     it("generates report for high spending category (> 50%)", () => {
         // Wearables is 150/220 = ~68%
         const expenses = mockExpenses.slice(0, 3);

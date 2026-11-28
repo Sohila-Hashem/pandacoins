@@ -70,6 +70,30 @@ describe("compare.ts", () => {
             expect(report).toContain("No data for these months");
         });
 
+        it("omits the percentage when previous spending is zero", () => {
+            const data = { ...baseData, selectedTotal: 100, previousTotal: 0, difference: 100 };
+            const report = generateMonthComparisonReport(data, "2026-10", "USD");
+
+            expect(report).toContain("no spending last month");
+            expect(report).not.toContain("Pretty much the same");
+            expect(report).not.toContain("%");
+        });
+
+        it("shows a signed negative difference", () => {
+            const data = { ...baseData, selectedTotal: 50, difference: -50, percentChange: -50 };
+            const report = generateMonthComparisonReport(data, "2026-10", "USD");
+
+            expect(report).toContain("Difference: -$50");
+        });
+
+        it("uses singular expense wording in English", () => {
+            const data = { ...baseData, selectedTransactions: 1, previousTransactions: 2 };
+            const report = generateMonthComparisonReport(data, "2026-10", "USD");
+
+            expect(report).toContain("This month: 1 expense\n");
+            expect(report).toContain("Last month: 2 expenses\n");
+        });
+
         it("returns consistent message when change is small (< 5%)", () => {
             const data = { ...baseData, percentChange: 4 };
             const report = generateMonthComparisonReport(data, "2026-10", "EGP");
@@ -127,5 +151,6 @@ describe("compare.ts", () => {
             expect(report.length).toBeGreaterThan(0);
             expect(report).toContain("Month Comparison");
         });
+
     });
 });

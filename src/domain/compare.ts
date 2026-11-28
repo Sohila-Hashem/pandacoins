@@ -2,6 +2,8 @@ import { format, subMonths } from "date-fns";
 import type { Expense } from "./expense";
 import { formatCurrency } from "@/lib/utils";
 import { getMonthExpenses, getMonthTotal } from "./aggregate";
+import { getIntlLocale, getDateFnsLocale, type Locale } from "@/i18n";
+import { formatReportCount, reportTranslations } from "./report-translations";
 
 export type MonthComparisonData = {
     selectedTotal: number;
@@ -40,64 +42,60 @@ export function generateMonthComparisonData(expenses: Expense[], selectedMonth: 
 }
 
 export function generateMonthComparisonReport(
-    comaprisonData: MonthComparisonData,
+    comparisonData: MonthComparisonData,
     selectedMonth: string, // yyyy-mm format
-    currencyCode: string
+    currencyCode: string,
+    locale: Locale = "en"
 ): string {
     const selectedMonthDate = new Date(selectedMonth + "-01");
     const previousMonthDate = subMonths(selectedMonthDate, 1);
+    const dateLocale = getDateFnsLocale(locale);
+    const intlLocale = getIntlLocale(locale);
+    const formatAmount = (amount: number) =>
+        formatCurrency(amount, currencyCode, intlLocale);
+    const formatNumber = (value: number, fractionDigits = 1) =>
+        new Intl.NumberFormat(intlLocale, { maximumFractionDigits: fractionDigits }).format(value);
+    const translations = reportTranslations[locale].comparison;
 
-    if (comaprisonData.selectedTotal === 0 && comaprisonData.previousTotal === 0) {
-        return `No data for these months. Time to start tracking! 📝`;
+    if (comparisonData.selectedTotal === 0 && comparisonData.previousTotal === 0) {
+        return translations.empty;
     }
 
-    let report = `🔄 **Month Comparison**\n\n`;
-    report += `**${format(selectedMonthDate, "MMMM yyyy")}** vs **${format(previousMonthDate, "MMMM yyyy")}**\n\n`;
-
-    report += `💰 **The Numbers:**\n`;
-    report += `• This month: ${formatCurrency(comaprisonData.selectedTotal, currencyCode)}\n`;
-    report += `• Last month: ${formatCurrency(comaprisonData.previousTotal, currencyCode)}\n`;
-    report += `• Difference: ${comaprisonData.difference >= 0 ? "+" : ""}${formatCurrency(Math.abs(comaprisonData.difference), currencyCode)}\n\n`;
-
-    report += `📊 **The Verdict:**\n`;
-    if (Math.abs(comaprisonData.percentChange) < 5) {
-        report += `Pretty much the same as last month! You're consistent, we'll give you that. 📌\n\n`;
-    } else if (comaprisonData.difference > 0) {
-        report += `You spent ${Math.abs(comaprisonData.percentChange).toFixed(1)}% MORE than last month. `;
-        if (comaprisonData.percentChange > 30) {
-            report += `Whoa there, big spender! What happened? Did you buy a small island? 🏝️\n\n`;
-        } else if (comaprisonData.percentChange > 15) {
-            report += `That's a notable bump. Special occasion or just treating yourself? 🎉\n\n`;
-        } else {
-            report += `A modest increase. Life happens! 🌟\n\n`;
-        }
+    const absoluteChange = Math.abs(comparisonData.percentChange);
+    let verdict: string;
+    if (comparisonData.previousTotal === 0) {
+        verdict = translations.noPreviousSpending;
+    } else if (absoluteChange < 5) {
+        verdict = translations.unchanged;
     } else {
-        report += `You spent ${Math.abs(comaprisonData.percentChange).toFixed(1)}% LESS than last month. `;
-        if (Math.abs(comaprisonData.percentChange) > 30) {
-            report += `Wow! Major cutbacks or living off ramen? Either way, impressive restraint! 🏆\n\n`;
-        } else if (Math.abs(comaprisonData.percentChange) > 15) {
-            report += `Nice savings! Your wallet is thanking you. 💚\n\n`;
-        } else {
-            report += `A little less here and there adds up! 🎯\n\n`;
-        }
+        const level = absoluteChange > 30 ? "high" : absoluteChange > 15 ? "medium" : "low";
+        const percentage = formatNumber(absoluteChange);
+        verdict = comparisonData.difference > 0
+            ? translations.increase(percentage) + translations.increases[level]
+            : translations.decrease(percentage) + translations.decreases[level];
     }
 
-    report += `🧾 **Transaction Count:**\n`;
-    report += `• This month: ${comaprisonData.selectedTransactions} expenses\n`;
-    report += `• Last month: ${comaprisonData.previousTransactions} expenses\n\n`;
+    const transactionVerdict = comparisonData.selectedTransactions > comparisonData.previousTransactions ? "more"
+        : comparisonData.selectedTransactions < comparisonData.previousTransactions ? "fewer"
+            : "same";
+    const difference = comparisonData.difference < 0
+        ? formatAmount(comparisonData.difference)
+        : `+${formatAmount(comparisonData.difference)}`;
 
-    if (comaprisonData.selectedTransactions > comaprisonData.previousTransactions) {
-        report += `More transactions this month! You're either busier or being more diligent with tracking. 📝\n`;
-    } else if (comaprisonData.selectedTransactions < comaprisonData.previousTransactions) {
-        report += `Fewer transactions this month. Consolidating purchases or just a quieter month? 🤔\n`;
-    } else {
-        report += `Same number of transactions. Creatures of habit, aren't we? 🔄\n`;
-    }
-
-    return report;
+    return translations.template({
+        selectedMonth: format(selectedMonthDate, "MMMM yyyy", { locale: dateLocale }),
+        previousMonth: format(previousMonthDate, "MMMM yyyy", { locale: dateLocale }),
+        selectedTotal: formatAmount(comparisonData.selectedTotal),
+        previousTotal: formatAmount(comparisonData.previousTotal),
+        difference,
+        verdict,
+        selectedTransactions: formatReportCount(comparisonData.selectedTransactions, locale, translations.transactions),
+        previousTransactions: formatReportCount(comparisonData.previousTransactions, locale, translations.transactions),
+        transactionVerdict: translations.transactionVerdicts[transactionVerdict],
+    });
 }
 
-export function generateMonthComparison(expenses: Expense[], selectedMonth: string, currencyCode: string) {
+export function generateMonthComparison(expenses: Expense[], selectedMonth: string, currencyCode: string, locale: Locale = "en") {
     const comparisonData = generateMonthComparisonData(expenses, selectedMonth);
-    return generateMonthComparisonReport(comparisonData, selectedMonth, currencyCode);
+    return generateMonthComparisonReport(comparisonData, selectedMonth, currencyCode, locale);
 }
