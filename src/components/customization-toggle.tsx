@@ -14,26 +14,37 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
+import { getIntlLocale, isLocale, useI18n, getTextDirection } from "@/i18n";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 
 export function CustomizationToggle() {
     const { theme, setTheme } = useTheme();
     const { currency, setCurrency } = useCurrency();
+    const { locale, t } = useI18n();
+    const currencyNames = new Intl.DisplayNames([getIntlLocale(locale)], { type: "currency" });
+    const sheetSide = getTextDirection(locale) === "rtl" ? "left" as const : "right" as const;
 
     return (
         <Sheet>
             <SheetTrigger asChild>
                 <Button variant="outline" size="icon" className="rounded-full shadow-lg bg-background/80 backdrop-blur-md border-primary/20 transition-all duration-300 hover:scale-110 active:scale-95 hover:bg-primary/10 hover:border-primary/40 group">
                     <Settings2 className="h-[1.2rem] w-[1.2rem] text-primary transition-transform duration-500 group-hover:rotate-90" />
-                    <span className="sr-only">Open customization</span>
+                    <span className="sr-only">{t("openCustomization")}</span>
                 </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[320px] sm:w-[400px] flex flex-col p-0 gap-0 border-l-primary/10">
+            <SheetContent side={sheetSide} className="w-[320px] sm:w-[400px] flex flex-col p-0 gap-0 border-s-primary/10">
                 <SheetHeader className="p-4 border-b bg-accent/5">
                     <SheetTitle className="text-xl font-bold text-primary flex items-center gap-2">
-                        <Settings2 className="h-5 w-5" /> Customization
+                        <Settings2 className="h-5 w-5" /> {t("customization")}
                     </SheetTitle>
                     <SheetDescription className="text-muted-foreground/80">
-                        Personalize your dashboard experience and currency settings.
+                        {t("customizationDescription")}
                     </SheetDescription>
                 </SheetHeader>
 
@@ -41,13 +52,13 @@ export function CustomizationToggle() {
                     {/* Theme Section */}
                     <div className="shrink-0 space-y-4">
                         <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground/60 flex items-center gap-2 px-1">
-                            Visual Theme
+                            {t("visualTheme")}
                         </h4>
                         <div className="grid grid-cols-3 gap-3">
                             {[
-                                { id: "light", icon: Sun, label: "Light" },
-                                { id: "dark", icon: Moon, label: "Dark" },
-                                { id: "system", icon: Laptop, label: "System" },
+                                { id: "light", icon: Sun, label: t("light") },
+                                { id: "dark", icon: Moon, label: t("dark") },
+                                { id: "system", icon: Laptop, label: t("system") },
                             ].map((item) => (
                                 <Button
                                     key={item.id}
@@ -68,10 +79,40 @@ export function CustomizationToggle() {
 
                     <Separator className="opacity-50 shrink-0" />
 
+                    <div className="shrink-0 space-y-3">
+                        <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground/60 px-1">
+                            {t("language")}
+                        </h4>
+                        <Select
+                            value={locale}
+                            onValueChange={(value) => {
+                                if (isLocale(value)) {
+                                    const nextPath = window.location.pathname.replace(
+                                        /^\/(?:en|ar)(?=\/|$)/,
+                                        `/${value}`,
+                                    );
+                                    window.location.assign(
+                                        `${nextPath}${window.location.search}${window.location.hash}`,
+                                    );
+                                }
+                            }}
+                        >
+                            <SelectTrigger aria-label={t("language")}>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="en">{t("english")}</SelectItem>
+                                <SelectItem value="ar">{t("arabic")}</SelectItem>
+                            </SelectContent>
+                        </Select>
+                    </div>
+
+                    <Separator className="opacity-50 shrink-0" />
+
                     {/* Currency Section */}
                     <div className="flex-1 flex flex-col min-h-0 space-y-4 pb-2">
                         <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground/60 flex items-center gap-2 px-1 shrink-0">
-                            Primary Currency
+                            {t("primaryCurrency")}
                         </h4>
                         <div className="flex-1 min-h-0 border rounded-xl bg-accent/5 overflow-hidden">
                             <ScrollArea className="h-full">
@@ -100,7 +141,7 @@ export function CustomizationToggle() {
                                                         "text-[10px] transition-colors",
                                                         currency.code === curr.code ? "text-primary-foreground/70" : "text-muted-foreground/60 group-hover:text-primary/70"
                                                     )}>
-                                                        {curr.name}
+                                                        {currencyNames.of(curr.code) ?? curr.name}
                                                     </span>
                                                 </div>
                                             </div>
@@ -117,7 +158,7 @@ export function CustomizationToggle() {
 
                 <div className="p-6 border-t bg-muted/30">
                     <p className="text-[11px] text-muted-foreground text-center font-medium">
-                        Changes are saved automatically to your device.
+                        {t("saveAutomatically")}
                     </p>
                 </div>
             </SheetContent>

@@ -10,6 +10,7 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 import { CATEGORIES_SORTED } from "@/domain/expense";
+import { useI18n, getIntlLocale } from "@/i18n";
 
 interface CategorySelectProps {
     readonly value: string;
@@ -26,19 +27,22 @@ export function CategorySelect({
     onValueChange,
     customCategories = [],
     showAllOption = false,
-    placeholder = "Select category",
+    placeholder,
     id,
     triggerClassName,
 }: CategorySelectProps) {
+    const { t, locale, translateCategory } = useI18n();
+    const categoryPlaceholder = placeholder ?? t("selectCategory");
+
     return (
         <Select value={value} onValueChange={onValueChange}>
-            <SelectTrigger id={id} className={triggerClassName} aria-label={placeholder}>
-                <SelectValue aria-label="Select category" placeholder={placeholder} />
+            <SelectTrigger id={id} className={triggerClassName} aria-label={categoryPlaceholder}>
+                <SelectValue aria-label={t("selectCategory")} placeholder={categoryPlaceholder} />
             </SelectTrigger>
             <SelectContent>
                 {showAllOption && (
                     <>
-                        <SelectItem value="all">All Categories</SelectItem>
+                        <SelectItem value="all">{t("allCategories")}</SelectItem>
                         {(customCategories.length > 0 || CATEGORIES_SORTED.length > 0) && (
                             <SelectSeparator />
                         )}
@@ -49,10 +53,10 @@ export function CategorySelect({
                         <SelectGroup>
                             <SelectLabel className="flex items-center gap-1.5">
                                 <Tag className="size-3" />
-                                My Categories
+                                {t("myCategories")}
                             </SelectLabel>
                             {[...customCategories]
-                                .sort((a, b) => a.localeCompare(b))
+                                .sort((a, b) => a.localeCompare(b, getIntlLocale(locale)))
                                 .map((cat) => (
                                     <SelectItem key={cat} value={cat}>
                                         {cat}
@@ -63,10 +67,10 @@ export function CategorySelect({
                     </>
                 )}
                 <SelectGroup>
-                    <SelectLabel>Preset Categories</SelectLabel>
+                    <SelectLabel>{t("presetCategories")}</SelectLabel>
                     {CATEGORIES_SORTED.map((cat) => (
                         <SelectItem key={cat.category} value={cat.category}>
-                            {cat.category}
+                            {translateCategory(cat.category)}
                         </SelectItem>
                     ))}
                 </SelectGroup>

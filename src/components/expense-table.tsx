@@ -1,5 +1,4 @@
 import { useState, useMemo } from "react";
-import { format } from "date-fns";
 import { BanknoteArrowDown, Pencil, Trash2, Inbox, ChevronLeft, ChevronRight } from "lucide-react";
 import { motion } from "motion/react";
 import { Card } from "@/components/ui/card";
@@ -34,6 +33,7 @@ import { type Currency } from "@/lib/constants";
 import { getAvailableMonths, type Expense } from "@/domain/expense";
 import { formatCurrency } from "@/lib/utils";
 import { CategorySelect } from "@/components/category-select";
+import { getIntlLocale, useI18n, getTextDirection } from "@/i18n";
 
 interface ExpenseTableProps {
     expenses: Expense[];
@@ -72,6 +72,7 @@ export function ExpenseTable({
     isFirstPage,
     isLastPage,
 }: ExpenseTableProps) {
+    const { t, formatDate, formatNumber, locale, translateCategory } = useI18n();
     const [deleteId, setDeleteId] = useState<string | null>(null);
 
     const availableMonths = useMemo(() => {
@@ -85,11 +86,7 @@ export function ExpenseTable({
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, type: "spring", delay: 0.1 }}
         >
-            <motion.div
-                className="h-full flex flex-col min-h-0"
-                whileHover={{ scale: 1.01 }}
-                transition={{ type: "spring", stiffness: 300 }}
-            >
+            <div className="h-full flex flex-col min-h-0">
                 <Card className="p-4 sm:p-6 flex-1 flex flex-col min-h-0">
                     <div className="space-y-4 flex flex-col flex-1 min-h-0">
                         <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -100,27 +97,27 @@ export function ExpenseTable({
                                 >
                                     <BanknoteArrowDown className="size-5 text-primary" />
                                 </motion.div>
-                                <h3 className="text-lg font-semibold tracking-tight">Expenses</h3>
+                                <h3 className="text-lg font-semibold tracking-tight">{t("expenses")}</h3>
                             </div>
                             <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
                                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-                                    <span className="text-sm text-muted-foreground whitespace-nowrap">Month:</span>
+                                    <span className="text-sm text-muted-foreground whitespace-nowrap">{t("month")}</span>
                                     <Select value={selectedMonth} onValueChange={onMonthChange}>
                                         <SelectTrigger className="w-full sm:w-35">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">All</SelectItem>
+                                            <SelectItem value="all">{t("all")}</SelectItem>
                                             {availableMonths?.map((month) => (
                                                 <SelectItem key={month} value={month}>
-                                                    {format(new Date(month + "-01"), "MMM yyyy")}
+                                                    {formatDate(new Date(month + "-01"), "MMM yyyy")}
                                                 </SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
                                 <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-                                    <span className="text-sm text-muted-foreground whitespace-nowrap">Category:</span>
+                                    <span className="text-sm text-muted-foreground whitespace-nowrap">{t("category")}</span>
                                     <CategorySelect
                                         value={selectedCategory}
                                         onValueChange={onCategoryChange}
@@ -142,54 +139,56 @@ export function ExpenseTable({
                                 <div className="p-4 bg-muted/20 rounded-full mb-4">
                                     <Inbox className="size-10 text-muted-foreground/40" />
                                 </div>
-                                <p className="text-center font-medium">No expenses found</p>
-                                <p className="text-center text-sm max-w-50 mt-1">Start by adding your first expense to see it here!</p>
+                                <p className="text-center font-medium">{t("noExpensesFound")}</p>
+                                <p className="text-center text-sm max-w-50 mt-1">{t("addFirstExpense")}</p>
                             </motion.div>
                         ) : (
                             <div className="flex-1 flex flex-col min-h-0">
                                 <div className="flex-1 rounded-lg border overflow-hidden">
                                     <ScrollArea className="h-full">
                                         <ScrollBar orientation="horizontal" />
-                                        <Table>
+                                        <Table dir={getTextDirection(locale)}>
                                             <TableHeader>
-                                                <TableRow className="bg-muted/50">
-                                                    <TableHead className="sticky top-0 bg-muted/50 z-10 backdrop-blur-sm">Date</TableHead>
-                                                    <TableHead className="sticky top-0 bg-muted/50 z-10 backdrop-blur-sm">Description</TableHead>
-                                                    <TableHead className="sticky top-0 bg-muted/50 z-10 backdrop-blur-sm">Category</TableHead>
-                                                    <TableHead className="sticky top-0 bg-muted/50 z-10 backdrop-blur-sm text-right">Amount</TableHead>
-                                                    <TableHead className="sticky top-0 bg-muted/50 z-10 backdrop-blur-sm text-right">Actions</TableHead>
+                                                <TableRow className="bg-muted/50 hover:bg-muted/50">
+                                                    <TableHead className="sticky top-0 bg-muted/50 z-10 backdrop-blur-sm">{t("date")}</TableHead>
+                                                    <TableHead className="sticky top-0 bg-muted/50 z-10 backdrop-blur-sm">{t("description")}</TableHead>
+                                                    <TableHead className="sticky top-0 bg-muted/50 z-10 backdrop-blur-sm">{t("categoryHeader")}</TableHead>
+                                                    <TableHead className="sticky top-0 bg-muted/50 z-10 backdrop-blur-sm text-end">{t("amount")}</TableHead>
+                                                    <TableHead className="sticky top-0 bg-muted/50 z-10 backdrop-blur-sm text-end">{t("actions")}</TableHead>
                                                 </TableRow>
                                             </TableHeader>
                                             <TableBody>
                                                 {pagedExpenses.map((expense, _index) => (
-                                                    <TableRow key={expense.id} className="hover:bg-accent/5 transition-colors">
+                                                    <TableRow key={expense.id} className="hover:bg-transparent">
                                                         <TableCell className="whitespace-nowrap">
-                                                            {format(new Date(expense.date), "MMM dd, yyyy")}
+                                                            {formatDate(new Date(expense.date), "MMM dd, yyyy")}
                                                         </TableCell>
                                                         <TableCell className="max-w-50 truncate">{expense.description}</TableCell>
                                                         <TableCell>
                                                             <span className="inline-flex items-center rounded-full bg-primary/10 text-primary px-2.5 py-0.5 text-xs font-medium">
-                                                                {expense.category}
+                                                                {translateCategory(expense.category)}
                                                             </span>
                                                         </TableCell>
-                                                        <TableCell className="text-right font-medium">
-                                                            {formatCurrency(expense.amount, currency.code)}
+                                                        <TableCell className="text-end font-medium">
+                                                            {formatCurrency(expense.amount, currency.code, getIntlLocale(locale))}
                                                         </TableCell>
-                                                        <TableCell className="text-right">
+                                                        <TableCell className="text-end">
                                                             <div className="flex justify-end gap-1">
                                                                 <Button
                                                                     size="icon"
                                                                     variant="ghost"
-                                                                    className="h-8 w-8"
+                                                                    className="h-8 w-8 hover:bg-transparent hover:text-inherit dark:hover:bg-transparent"
                                                                     onClick={() => onEditExpense(expense)}
+                                                                    aria-label={t("editExpense")}
                                                                 >
                                                                     <Pencil className="h-4 w-4" />
                                                                 </Button>
                                                                 <Button
                                                                     size="icon"
                                                                     variant="ghost"
-                                                                    className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+                                                                    className="h-8 w-8 text-destructive hover:text-destructive hover:bg-transparent dark:hover:bg-transparent"
                                                                     onClick={() => setDeleteId(expense.id)}
+                                                                    aria-label={t("deleteExpense")}
                                                                 >
                                                                     <Trash2 className="h-4 w-4" />
                                                                 </Button>
@@ -210,12 +209,12 @@ export function ExpenseTable({
                                 >
                                     <div className="flex justify-between items-center">
                                         <span className="text-sm text-muted-foreground font-medium">
-                                            {totalCount} transaction{totalCount === 1 ? "" : "s"}
+                                            {t(totalCount === 1 ? "transactionCountSingular" : "transactionCount", { count: formatNumber(totalCount) })}
                                         </span>
                                         <div className="text-xl">
-                                            <span className="text-muted-foreground mr-2 text-sm">Total:</span>
+                                            <span className="text-muted-foreground me-2 text-sm">{t("total")}</span>
                                             <span className="font-bold text-primary">
-                                                {formatCurrency(totalAmount, currency.code)}
+                                                {formatCurrency(totalAmount, currency.code, getIntlLocale(locale))}
                                             </span>
                                         </div>
                                     </div>
@@ -223,22 +222,28 @@ export function ExpenseTable({
                                         <Button
                                             variant="outline"
                                             size="sm"
+                                            className="hover:bg-background hover:text-foreground"
                                             onClick={onPreviousPage}
                                             disabled={isFirstPage}
-                                            aria-label="Previous page"
+                                            aria-label={t("previousPage")}
                                         >
-                                            <ChevronLeft className="h-4 w-4 mr-1" />
-                                            Previous
+                                            {getTextDirection(locale) === "rtl"
+                                                ? <ChevronRight className="h-4 w-4 me-1" />
+                                                : <ChevronLeft className="h-4 w-4 me-1" />}
+                                            {t("previous")}
                                         </Button>
                                         <Button
                                             variant="outline"
                                             size="sm"
+                                            className="hover:bg-background hover:text-foreground"
                                             onClick={onNextPage}
                                             disabled={isLastPage}
-                                            aria-label="Next page"
+                                            aria-label={t("nextPage")}
                                         >
-                                            Next
-                                            <ChevronRight className="h-4 w-4 ml-1" />
+                                            {t("next")}
+                                            {getTextDirection(locale) === "rtl"
+                                                ? <ChevronLeft className="h-4 w-4 ms-1" />
+                                                : <ChevronRight className="h-4 w-4 ms-1" />}
                                         </Button>
                                     </div>
                                 </motion.div>
@@ -249,13 +254,13 @@ export function ExpenseTable({
                     <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
                         <AlertDialogContent>
                             <AlertDialogHeader>
-                                <AlertDialogTitle>Delete Expense</AlertDialogTitle>
+                                <AlertDialogTitle>{t("deleteExpense")}</AlertDialogTitle>
                                 <AlertDialogDescription>
-                                    Are you sure you want to delete this expense? This action cannot be undone.
+                                    {t("confirmDeleteExpense")}
                                 </AlertDialogDescription>
                             </AlertDialogHeader>
                             <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
                                 <AlertDialogAction
                                     onClick={() => {
                                         if (deleteId) {
@@ -264,13 +269,13 @@ export function ExpenseTable({
                                         }
                                     }}
                                 >
-                                    Delete
+                                    {t("delete")}
                                 </AlertDialogAction>
                             </AlertDialogFooter>
                         </AlertDialogContent>
                     </AlertDialog>
                 </Card>
-            </motion.div>
+            </div>
         </motion.div>
     );
 }
