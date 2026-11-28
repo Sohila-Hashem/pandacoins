@@ -28,6 +28,13 @@ I built a minimalistic expense tracker and analyzer that allows users to:
 - Support multiple currencies and custom categories
 - **Import/Export**: Easily move your data in and out via CSV for backups or migrations.
 - **Installable PWA**: Access PandaCoins instantly from your home screen with offline support.
+- **Localization**: Use the app in English or Arabic, with right-to-left layout and locale-aware dates and amounts.
+
+## Localization
+
+Localized pages use a language prefix: `/en` for English and `/ar` for Arabic. Visiting an unprefixed URL redirects to the last-used language, saved in a first-party cookie, or to `/en` if no supported language has been used. Changing languages keeps the current page and URL fragment; unsupported language prefixes return a not-found page.
+
+For details on translations, dynamic report templates, and adding locales, see the [localization guide](./docs/localization.md).
 
 ## Tech Stack
 
