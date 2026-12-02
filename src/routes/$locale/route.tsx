@@ -44,6 +44,12 @@ function LocaleLayout() {
 				(match) => match.routeId === "/$locale/" && match.status === "success",
 			),
 	});
+	const isNotFound = useRouterState({
+		select: (state) =>
+			state.matches.some(
+				(match) => match.routeId === "/$locale/$" && match.status === "success",
+			),
+	});
 	const direction = getTextDirection(locale);
 	const [readyLocale, setReadyLocale] = useState<Locale | null>(null);
 	const [error, setError] = useState<Error | null>(null);
@@ -76,12 +82,13 @@ function LocaleLayout() {
 		if (readyLocale !== locale) return;
 		document.documentElement.lang = locale;
 		document.documentElement.dir = direction;
-		document.title = i18n.t("metadata:documentTitle");
+		const prefix = isNotFound ? "notFoundDocument" : "document";
+		document.title = i18n.t(`metadata:${prefix}Title`);
 		const description = document.querySelector<HTMLMetaElement>(
 			'meta[name="description"]',
 		);
 		if (description)
-			description.content = i18n.t("metadata:documentDescription");
+			description.content = i18n.t(`metadata:${prefix}Description`);
 		document
 			.querySelectorAll("link[data-i18n-seo]")
 			.forEach((link) => link.remove());
@@ -111,7 +118,7 @@ function LocaleLayout() {
 			document
 				.querySelectorAll("link[data-i18n-seo]")
 				.forEach((link) => link.remove());
-	}, [locale, direction, pathname, readyLocale, isHome]);
+	}, [locale, direction, pathname, readyLocale, isHome, isNotFound]);
 
 	if (error) throw error;
 

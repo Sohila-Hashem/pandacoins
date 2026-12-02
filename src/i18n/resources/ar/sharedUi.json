@@ -9,5 +9,8 @@
 	"free": "مجاني",
 	"comingSoon": "قريبًا",
 	"close": "إغلاق",
-	"currency": "العملة"
+	"currency": "العملة",
+	"notFoundTitle": "أين ذهبت هذه الصفحة؟",
+	"notFoundDescription": "مثل أموالك تمامًا، اختفت. لنعدك إلى الصفحة الرئيسية.",
+	"notFoundHome": "العودة إلى الرئيسية"
 }
