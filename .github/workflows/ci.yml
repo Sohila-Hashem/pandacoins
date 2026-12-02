@@ -44,16 +44,24 @@ jobs:
 
     e2e:
         runs-on: ubuntu-24.04
+        # Keep the image tag in sync with the installed @playwright/test version
+        # (enforced by the "Verify Playwright version" step). Bump both together.
+        container:
+            image: mcr.microsoft.com/playwright:v1.59.1-noble@sha256:b0ab6f3cb99aa7803adbc14d9027ec1785fc6e433b97e134e0f8fe61683b6b53
+            options: --ipc=host
+        env:
+            PLAYWRIGHT_IMAGE_VERSION: 1.59.1
         steps:
             - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-            - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
-              with:
-                  node-version: 20
-                  cache: "npm"
             - name: Install dependencies
               run: npm ci --ignore-scripts
-            - name: Install Playwright Browsers
-              run: ./node_modules/.bin/playwright install --with-deps
+            - name: Verify Playwright version matches Docker image
+              run: |
+                  installed=$(node -p "require('@playwright/test/package.json').version")
+                  if [ "$installed" != "$PLAYWRIGHT_IMAGE_VERSION" ]; then
+                      echo "::error::@playwright/test is $installed but the e2e container image is v$PLAYWRIGHT_IMAGE_VERSION. Update the image tag/digest and PLAYWRIGHT_IMAGE_VERSION in ci.yml."
+                      exit 1
+                  fi
             - name: Run E2E Tests
               run: npm run test:e2e
             - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
