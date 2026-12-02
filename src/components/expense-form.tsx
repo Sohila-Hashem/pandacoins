@@ -158,11 +158,6 @@ export function ExpenseForm({
 									<Input
 										id="description"
 										dir="auto"
-										className={
-											direction === "rtl"
-												? "[&::placeholder]:[direction:rtl]"
-												: undefined
-										}
 										placeholder={t("expenses:coffeePlaceholder")}
 										value={field.value ?? ""}
 										onChange={field.onChange}

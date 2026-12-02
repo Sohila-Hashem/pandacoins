@@ -185,14 +185,14 @@ function HomePage() {
 
 			{showConfetti && <Confetti trigger={showConfetti} />}
 
-			<main className="relative z-10 flex flex-col gap-24 pb-24">
+			<main className="relative z-10 flex flex-col gap-16 pb-16">
 				{/* Hero Section */}
 				<div id="home" className="container mx-auto px-4">
 					<HeroSection />
 				</div>
 
 				{/* Features Section */}
-				<div id="features" className="bg-accent/5 py-8">
+				<div id="features" className="bg-accent/5 py-4">
 					<FeaturesHighlight />
 				</div>
 
@@ -201,10 +201,10 @@ function HomePage() {
 					id="manage-expenses"
 					className="container mx-auto px-4 max-w-7xl scroll-mt-24"
 				>
-					<div className="grid grid-cols-12 gap-8 lg:grid-rows-5 lg:h-212.5 items-stretch">
+					<div className="grid grid-cols-12 gap-6 lg:grid-rows-5 lg:h-212.5 items-stretch">
 						{/* Sidebar: Form Area (3 rows) */}
-						<div className="col-span-12 lg:col-span-4 lg:row-span-3 lg:col-start-1 lg:row-start-1 flex flex-col min-h-0 space-y-4 max-h-125 lg:max-h-none">
-							<div className="space-y-4 text-center md:text-start shrink-0">
+						<div className="col-span-12 lg:col-span-4 lg:row-span-3 lg:col-start-1 lg:row-start-1 flex flex-col min-h-0 space-y-8 max-h-125 lg:max-h-none">
+							<div className="space-y-2 text-center md:text-start shrink-0">
 								<h2 className="text-3xl font-bold tracking-tight">
 									{t("landing:management")}
 								</h2>
@@ -233,7 +233,7 @@ function HomePage() {
 						</div>
 
 						{/* Main: Table Area (5 rows) */}
-						<div className="col-span-12 lg:col-span-8 lg:row-span-5 lg:col-start-5 lg:row-start-1 flex flex-col min-h-0 space-y-4 max-h-200 lg:max-h-none">
+						<div className="col-span-12 lg:col-span-8 lg:row-span-5 lg:col-start-5 lg:row-start-1 flex flex-col min-h-0 space-y-8 max-h-200 lg:max-h-none">
 							<div
 								id="history"
 								className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shrink-0"
