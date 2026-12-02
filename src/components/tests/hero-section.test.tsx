@@ -5,7 +5,9 @@ import { describe, it, expect } from "vitest";
 describe("HeroSection", () => {
 	it("renders the main heading", () => {
 		render(<HeroSection />);
-		expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
+		const heading = screen.getByRole("heading", { level: 1 });
+		expect(heading).toBeInTheDocument();
+		expect(heading.closest("section")).toHaveClass("min-h-dvh", "py-4");
 		expect(screen.getByText(/Money/i)).toBeInTheDocument();
 	});
 

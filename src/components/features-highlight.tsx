@@ -111,11 +111,11 @@ export function FeaturesHighlight() {
 	}));
 
 	return (
-		<section className="py-24 relative overflow-hidden">
+		<section className="py-12 relative overflow-hidden">
 			<div className="container mx-auto px-5 md:px-12 relative z-10">
-				<div className="text-center max-w-3xl mx-auto mb-16">
+				<div className="text-center max-w-3xl mx-auto mb-10">
 					<motion.h2
-						className="text-3xl md:text-5xl font-bold mb-4 tracking-tight"
+						className="text-3xl md:text-5xl font-bold mb-2 tracking-tight"
 						initial={{ opacity: 0, y: -20 }}
 						whileInView={{ opacity: 1, y: 0 }}
 						viewport={{ once: true }}

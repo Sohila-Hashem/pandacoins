@@ -22,7 +22,7 @@ export function HeroSection() {
 	];
 
 	return (
-		<section className="flex flex-col items-center justify-center text-center py-20 min-h-screen relative">
+		<section className="flex flex-col items-center justify-center text-center py-4 min-h-dvh relative">
 			<motion.div
 				initial={{ opacity: 0, scale: 0.9 }}
 				animate={{ opacity: 1, scale: 1 }}
@@ -45,10 +45,10 @@ export function HeroSection() {
 					{t("landing:heroDescription")}
 				</p>
 
-				<div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+				<div className="flex flex-row flex-wrap items-center justify-center gap-3 sm:gap-4 pt-4">
 					<Button
 						size="lg"
-						className="rounded-full px-8 text-lg font-semibold h-14 cursor-pointer"
+						className="rounded-full px-5 sm:px-8 text-base sm:text-lg font-semibold h-12 sm:h-14 cursor-pointer"
 						asChild
 					>
 						<a href="#manage-expenses">{t("landing:startTrackingNow")}</a>
@@ -56,7 +56,7 @@ export function HeroSection() {
 					<Button
 						variant="outline"
 						size="lg"
-						className="rounded-full px-8 text-lg font-semibold h-14 cursor-pointer"
+						className="rounded-full px-5 sm:px-8 text-base sm:text-lg font-semibold h-12 sm:h-14 cursor-pointer"
 						asChild
 					>
 						<a href="#features">{t("landing:exploreFeatures")}</a>

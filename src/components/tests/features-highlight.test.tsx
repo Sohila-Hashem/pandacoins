@@ -11,11 +11,11 @@ describe("FeaturesHighlight", () => {
 
 	it("renders the subtitle paragraph", () => {
 		render(<FeaturesHighlight />);
-		expect(
-			screen.getByText(
-				/PandaCoins provides the tools you need to track, analyze, and optimize/i,
-			),
-		).toBeInTheDocument();
+		const subtitle = screen.getByText(
+			/PandaCoins provides the tools you need to track, analyze, and optimize/i,
+		);
+		expect(subtitle).toBeInTheDocument();
+		expect(subtitle.textContent).not.toMatch(/\.$/);
 	});
 
 	it("renders all 9 feature card titles", () => {
