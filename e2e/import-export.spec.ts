@@ -123,8 +123,8 @@ test.describe("Import/Export Expenses", () => {
 		await expect(page.getByText(/Import complete/i)).toBeVisible({
 			timeout: 20000,
 		});
-		await expect(page.getByText(/Added 1 expenses/i)).toBeVisible();
-		await expect(page.getByText(/Skipped 1 invalid rows/i)).toBeVisible();
+		await expect(page.getByText(/Added 1 expense\./i)).toBeVisible();
+		await expect(page.getByText(/Skipped 1 invalid row\./i)).toBeVisible();
 
 		// 4. Verify only valid row appears
 		await expect(page.getByText(validDesc)).toBeVisible();

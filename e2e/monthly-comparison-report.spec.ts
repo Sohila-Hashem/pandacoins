@@ -139,7 +139,7 @@ test.describe("Monthly Comparison Report", () => {
 		expect(reportText).toContain(`This month: ${USD_SYMBOL}150`);
 		expect(reportText).toContain(`Last month: ${USD_SYMBOL}100`);
 		expect(reportText).toContain(`Difference: +${USD_SYMBOL}50`);
-		expect(reportText).toContain("You spent 50.0% MORE than last month");
+		expect(reportText).toContain("You spent 50% MORE than last month");
 		expect(reportText).toContain("Whoa there, big spender!");
 	});
 
@@ -168,7 +168,9 @@ test.describe("Monthly Comparison Report", () => {
 		expect(reportText).toContain(`This month: ${USD_SYMBOL}200`);
 		expect(reportText).toContain(`Last month: ${USD_SYMBOL}0`);
 		expect(reportText).toContain(`Difference: +${USD_SYMBOL}200`);
-		expect(reportText).toContain("Pretty much the same as last month!");
+		expect(reportText).toContain(
+			"There was no spending last month, so a percentage change cannot be calculated.",
+		);
 	});
 
 	test("should handle empty state with no expenses at all", async ({
