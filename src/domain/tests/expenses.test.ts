@@ -135,6 +135,20 @@ describe("Expense Domain Logic", () => {
 				expect(valid[0].category).toBe("Transport");
 			});
 
+			it("preserves historical category names when importing expenses", () => {
+				const { valid, errors } = validateImportedExpenses([
+					{
+						amount: 15,
+						date: "2023-05-03",
+						category: "Old Pantry Category",
+						description: "Earlier expense",
+					},
+				]);
+
+				expect(errors).toHaveLength(0);
+				expect(valid[0].category).toBe("Old Pantry Category");
+			});
+
 			it("should collect errors for invalid data", () => {
 				const data = [
 					{ amount: -10, date: "invalid-date", category: "", description: "" }, // All invalid
@@ -265,11 +279,9 @@ describe("Expense Domain Logic", () => {
 				globalThis.URL.revokeObjectURL = mockRevokeObjectURL;
 
 				const mockClick = vi.fn();
+				const mockRemove = vi.fn();
 				const mockAppendChild = vi
 					.spyOn(document.body, "appendChild")
-					.mockImplementation(() => ({}) as any);
-				const mockRemoveChild = vi
-					.spyOn(document.body, "removeChild")
 					.mockImplementation(() => ({}) as any);
 
 				vi.spyOn(document, "createElement").mockImplementation(
@@ -277,6 +289,7 @@ describe("Expense Domain Logic", () => {
 						({
 							setAttribute: vi.fn(),
 							click: mockClick,
+							remove: mockRemove,
 							style: {},
 						}) as any,
 				);
@@ -286,7 +299,7 @@ describe("Expense Domain Logic", () => {
 				expect(mockCreateObjectURL).toHaveBeenCalled();
 				expect(mockClick).toHaveBeenCalled();
 				expect(mockAppendChild).toHaveBeenCalled();
-				expect(mockRemoveChild).toHaveBeenCalled();
+				expect(mockRemove).toHaveBeenCalled();
 
 				await vi.advanceTimersByTimeAsync(300);
 				expect(mockRevokeObjectURL).toHaveBeenCalled();
@@ -306,6 +319,7 @@ describe("Expense Domain Logic", () => {
 						return {
 							setAttribute: mockSetAttribute,
 							click: vi.fn(),
+							remove: vi.fn(),
 						} as any;
 					}
 					return {} as any;
@@ -313,10 +327,6 @@ describe("Expense Domain Logic", () => {
 				vi.spyOn(document.body, "appendChild").mockImplementation(
 					() => ({}) as any,
 				);
-				vi.spyOn(document.body, "removeChild").mockImplementation(
-					() => ({}) as any,
-				);
-
 				downloadExpensesExportFile("csv,content");
 
 				expect(mockSetAttribute).toHaveBeenCalledWith(
@@ -334,6 +344,9 @@ describe("Expense Domain Logic", () => {
 			it("should return true for preset categories", () => {
 				expect(isPresetExpenseCategory("Food")).toBe(true);
 				expect(isPresetExpenseCategory("Transport")).toBe(true);
+				expect(isPresetExpenseCategory("Drinks")).toBe(true);
+				expect(isPresetExpenseCategory("Supplements")).toBe(true);
+				expect(isPresetExpenseCategory("Bills")).toBe(true);
 			});
 
 			it("should return false for custom categories", () => {

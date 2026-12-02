@@ -96,6 +96,24 @@ describe("ExpenseForm", () => {
 		expect(screen.getAllByText("Freelance")[0]).toBeInTheDocument();
 	});
 
+	it("groups preset categories in the select dropdown", async () => {
+		const user = userEvent.setup();
+		render(<ExpenseForm onAddExpense={() => {}} currency={mockCurrency} />);
+
+		await user.click(
+			screen.getByRole("combobox", { name: /Select category/i }),
+		);
+
+		expect(await screen.findByText("Food and Dining")).toBeInTheDocument();
+		expect(screen.getByText("Home and Housing")).toBeInTheDocument();
+		expect(
+			screen.getByRole("option", { name: "Groceries" }),
+		).toBeInTheDocument();
+		expect(
+			screen.getByRole("option", { name: "Credit Card Payments" }),
+		).toBeInTheDocument();
+	});
+
 	it("calls add from hook when adding a new category through the dialog", async () => {
 		const user = userEvent.setup();
 		render(<ExpenseForm onAddExpense={() => {}} currency={mockCurrency} />);

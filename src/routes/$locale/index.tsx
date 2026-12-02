@@ -82,7 +82,7 @@ function HomePage() {
 		category: selectedCategory !== "all" ? selectedCategory : undefined,
 	};
 
-	const currentCursor = cursors[cursors.length - 1];
+	const currentCursor = cursors.at(-1) ?? null;
 
 	const paginationResult = useMemo(
 		() => getExpensesPage(filters, currentCursor),

@@ -290,7 +290,7 @@ describe("ExpenseTable", () => {
 				id: "4",
 				description: "Spa day",
 				amount: 80,
-				category: "Wellness",
+				category: "Side Hustle",
 				date: "2023-10-10",
 			},
 		];
@@ -301,7 +301,7 @@ describe("ExpenseTable", () => {
 				onDeleteExpense={onDeleteExpense}
 				onEditExpense={onEditExpense}
 				currency={mockCurrency}
-				customCategories={["Wellness"]}
+				customCategories={["Side Hustle"]}
 			/>,
 		);
 
@@ -309,7 +309,7 @@ describe("ExpenseTable", () => {
 		await user.click(categorySelect);
 
 		const wellnessOption = await screen.findByRole("option", {
-			name: "Wellness",
+			name: "Side Hustle",
 		});
 		await user.click(wellnessOption);
 
@@ -346,7 +346,7 @@ describe("ExpenseTable", () => {
 		expect(screen.getByText("Groceries")).toBeInTheDocument();
 		expect(screen.getByText("Rent")).toBeInTheDocument();
 		expect(screen.getByText("Cinema")).toBeInTheDocument();
-	}, 10_000);
+	});
 
 	it("applies both month and category filters together", async () => {
 		const user = userEvent.setup();
