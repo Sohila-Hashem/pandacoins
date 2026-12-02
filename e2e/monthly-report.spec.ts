@@ -15,7 +15,7 @@ test.describe("Monthly Report", () => {
 		await form.getByLabel("Description").fill(description);
 		await form.getByLabel("Amount").fill("1500");
 		await form.getByRole("combobox", { name: /category/i }).click();
-		await page.getByRole("option", { name: "Food" }).click();
+		await page.getByRole("option", { name: "Food", exact: true }).click();
 
 		// Pick date (today)
 		await form.getByLabel("Date").click();

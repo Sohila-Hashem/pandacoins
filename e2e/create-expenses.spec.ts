@@ -38,7 +38,7 @@ test.describe("Expense App", () => {
 		await categoryTrigger.click();
 
 		// Select option
-		await page.getByRole("option", { name: "Food" }).click();
+		await page.getByRole("option", { name: "Food", exact: true }).click();
 
 		// Pick Date
 		// The accessible name is now "Date" because of the Label-Input association
