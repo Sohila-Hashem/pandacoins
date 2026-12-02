@@ -12,7 +12,7 @@ export function Footer() {
 				<div className="flex justify-center gap-4 mb-4">
 					<img
 						src="/favicon.png"
-						alt="PandaCoins"
+						alt={t("sharedUi:productName")}
 						className="w-12 h-12 opacity-80 cursor-pointer"
 					/>
 				</div>
