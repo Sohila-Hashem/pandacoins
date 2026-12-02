@@ -157,12 +157,7 @@ export function ExpenseForm({
 								render={({ field }) => (
 									<Input
 										id="description"
-										dir="auto"
-										className={
-											direction === "rtl"
-												? "[&::placeholder]:[direction:rtl]"
-												: undefined
-										}
+										dir={field.value ? "auto" : direction}
 										placeholder={t("expenses:coffeePlaceholder")}
 										value={field.value ?? ""}
 										onChange={field.onChange}
