@@ -54,7 +54,11 @@ describe("ExpenseForm", () => {
 
 		const form = screen.getByRole("form", { name: "إضافة نفقة" });
 		expect(form).toHaveAttribute("dir", "rtl");
-		expect(screen.getByLabelText("الوصف")).toHaveAttribute("dir", "auto");
+		const descriptionInput = screen.getByLabelText("الوصف");
+		expect(descriptionInput).toHaveAttribute("dir", "auto");
+		expect(descriptionInput.className).toContain(
+			"[&::placeholder]:[direction:rtl]",
+		);
 		expect(screen.getByLabelText(/المبلغ/)).toHaveAttribute("dir", "rtl");
 
 		const categoryTrigger = screen.getByRole("combobox", { name: "اختر فئة" });
