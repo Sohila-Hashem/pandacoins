@@ -28,6 +28,7 @@ export function Footer() {
 									<a
 										dir="ltr"
 										className="font-bold text-primary"
+										aria-label="Sohila Hashem"
 										href="https://github.com/sohila-hashem"
 										target="_blank"
 										rel="noopener noreferrer"
