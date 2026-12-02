@@ -1,3 +1,9 @@
+# Add further excluded paths as list items.
+ignore:
+  - "src/i18n/index.ts"
+  - "src/i18n/config.ts"
+  - "src/i18n/resources/**"
+
 coverage:
   status:
     project:

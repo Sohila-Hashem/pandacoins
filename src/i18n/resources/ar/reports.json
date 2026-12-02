@@ -1,0 +1,17 @@
+{
+	"selectMonth": "اختر شهرًا",
+	"noExpensesYet": "لا توجد نفقات بعد",
+	"monthlyReport": "التقرير الشهري",
+	"monthlyReportDescription": "احصل على تحليل مفصل لنفقات الشهر المحدد.",
+	"generate": "إنشاء",
+	"analyzingSpending": "جارٍ تحليل أنماط إنفاقك...",
+	"clickGenerateReport": "انقر على \"إنشاء\" للاطلاع على ملخص الشهر ✨",
+	"monthlyComparison": "مقارنة شهرية",
+	"comparisonReport": "تقرير المقارنة",
+	"compareMonths": "مقارنة الأشهر",
+	"compareDescription": "قارن الشهر المحدد بالشهر السابق",
+	"compare": "مقارنة",
+	"crunchingNumbers": "جارٍ تحليل الأرقام...",
+	"clickCompare": "انقر على \"مقارنة\" لمعرفة الفرق عن الشهر السابق 📊",
+	"generationFailed": "تعذر إنشاء التقرير. يرجى تحديث الصفحة والمحاولة مرة أخرى."
+}

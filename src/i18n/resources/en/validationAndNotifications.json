@@ -1,0 +1,20 @@
+{
+	"expensesDescriptionRequired": "Description is required",
+	"descriptionTooLong": "Description must be less than 200 characters",
+	"amountRequired": "Amount is required",
+	"amountTooSmall": "Amount must be at least 0.1",
+	"amountTooLarge": "Amount is too large",
+	"dateRequired": "Date is required",
+	"categoryRequired": "Category is required",
+	"failedLoadCategories": "Failed to load custom categories",
+	"failedAddCategory": "Failed to add category",
+	"categoryAdded": "Category added!",
+	"failedDeleteCategory": "Failed to delete category",
+	"categoryDeleted": "Category deleted!",
+	"failedUpdateCategory": "Failed to update category",
+	"categoryUpdated": "Category updated!",
+	"failedExportExpenses": "Failed to export expenses.",
+	"failedImportExpenses": "Failed to import expenses.",
+	"noExpensesToExportWorker": "No expenses to export.",
+	"tryAgainLater": "Something went wrong. Please try again later."
+}

@@ -1,0 +1,14 @@
+{
+	"language": "اللغة",
+	"english": "الإنجليزية",
+	"arabic": "العربية",
+	"customization": "التخصيص",
+	"openCustomization": "فتح التخصيص",
+	"customizationDescription": "خصص لوحة التحكم وإعدادات العملة.",
+	"visualTheme": "المظهر",
+	"light": "فاتح",
+	"dark": "داكن",
+	"system": "النظام",
+	"primaryCurrency": "العملة الأساسية",
+	"saveAutomatically": "يتم حفظ التغييرات تلقائيًا على جهازك."
+}

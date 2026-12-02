@@ -1,0 +1,42 @@
+{
+	"monthly": {
+		"empty": "You didn't record any expenses for {{month}}. Either you're living like a hermit or you forgot to track! 🏝️",
+		"template": "📊 **{{month}} Money Snapshot**\n\nYou spent a total of **{{total}}** across {{transactions}}. That's an average of {{dailyAverage}} per day.\n\n🎯 **Where It Went:**\nYour biggest spending category was **{{topCategory}}** at **{{topAmount}}** ({{topPercentage}}% of your total). {{spendingMessage}}📈 **Category Breakdown:**\n{{categories}}",
+		"category": "• {{category}}: {{amount}} ({{percentage}}%)\n",
+		"transactions_zero": "{{formattedCount}} transactions",
+		"transactions_one": "{{formattedCount}} transaction",
+		"transactions_two": "{{formattedCount}} transactions",
+		"transactions_few": "{{formattedCount}} transactions",
+		"transactions_many": "{{formattedCount}} transactions",
+		"transactions_other": "{{formattedCount}} transactions",
+		"spending": {
+			"high": "Whoa! That's more than half your spending. Time to re-evaluate your priorities! 😅\n\n",
+			"medium": "Whoa! That's nearly half your spending. Might be worth keeping an eye on! 👀\n\n",
+			"low": "That's a significant chunk, but nothing too wild. 🎯\n\n",
+			"balanced": "Nice balance! You're spreading things out pretty well. ✨\n\n"
+		}
+	},
+	"comparison": {
+		"empty": "No data for these months. Time to start tracking! 📝",
+		"template": "🔄 **Month Comparison**\n\n**{{selectedMonth}}** vs **{{previousMonth}}**\n\n💰 **The Numbers:**\n• This month: {{selectedTotal}}\n• Last month: {{previousTotal}}\n• Difference: {{difference}}\n\n📊 **The Verdict:**\n{{verdict}}\n\n🧾 **Transaction Count:**\n• This month: {{selectedTransactions}}\n• Last month: {{previousTransactions}}\n\n{{transactionVerdict}}\n",
+		"transactions_zero": "{{formattedCount}} expenses",
+		"transactions_one": "{{formattedCount}} expense",
+		"transactions_two": "{{formattedCount}} expenses",
+		"transactions_few": "{{formattedCount}} expenses",
+		"transactions_many": "{{formattedCount}} expenses",
+		"transactions_other": "{{formattedCount}} expenses",
+		"noPreviousSpending": "There was no spending last month, so a percentage change cannot be calculated.",
+		"unchanged": "Pretty much the same as last month! You're consistent, we'll give you that. 📌",
+		"transactionVerdicts": {
+			"more": "More transactions this month! You're either busier or being more diligent with tracking. 📝",
+			"fewer": "Fewer transactions this month. Consolidating purchases or just a quieter month? 🤔",
+			"same": "Same number of transactions. Creatures of habit, aren't we? 🔄"
+		},
+		"increase_high": "You spent {{percentage}}% MORE than last month. Whoa there, big spender! What happened? Did you buy a small island? 🏝️",
+		"increase_medium": "You spent {{percentage}}% MORE than last month. That's a notable bump. Special occasion or just treating yourself? 🎉",
+		"increase_low": "You spent {{percentage}}% MORE than last month. A modest increase. Life happens! 🌟",
+		"decrease_high": "You spent {{percentage}}% LESS than last month. Wow! Major cutbacks or living off ramen? Either way, impressive restraint! 🏆",
+		"decrease_medium": "You spent {{percentage}}% LESS than last month. Nice savings! Your wallet is thanking you. 💚",
+		"decrease_low": "You spent {{percentage}}% LESS than last month. A little less here and there adds up! 🎯"
+	}
+}

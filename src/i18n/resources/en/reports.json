@@ -1,0 +1,17 @@
+{
+	"selectMonth": "Select a month",
+	"noExpensesYet": "No expenses yet",
+	"monthlyReport": "Monthly Report",
+	"monthlyReportDescription": "Get a detailed breakdown of your spending for the selected month.",
+	"generate": "Generate",
+	"analyzingSpending": "Analyzing your spending patterns...",
+	"clickGenerateReport": "Click \"Generate\" to see your monthly insights ✨",
+	"monthlyComparison": "Monthly Comparison",
+	"comparisonReport": "Comparison Report",
+	"compareMonths": "Compare Months",
+	"compareDescription": "Compare your selected month with the previous month",
+	"compare": "Compare",
+	"crunchingNumbers": "Crunching the numbers...",
+	"clickCompare": "Click \"Compare\" to see how this month stacks up against the previous one 📊",
+	"generationFailed": "Could not generate the report. Please refresh and try again."
+}
