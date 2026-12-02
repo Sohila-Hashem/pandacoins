@@ -123,6 +123,10 @@ npm run dev
 
 5. Open http://localhost:5000 in your browser to see the app.
 
+Run `npm run build` to format the source, end-to-end tests, and root TypeScript
+and HTML files with Prettier before building. Run `npm run format` to format
+those files without building. The generated router file is excluded.
+
 ## Roadmap / Features to Be Added
 
 - [x] Support for custom categories

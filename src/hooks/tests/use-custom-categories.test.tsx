@@ -1,183 +1,230 @@
-import { renderHook, act } from '@testing-library/react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import type { ReactNode } from 'react';
-import { useCustomCategories, CustomCategoriesProvider } from '../use-custom-categories';
-import * as api from '@/api/custom-categories';
-import { toast } from 'sonner';
+import { renderHook, act } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach } from "vitest";
+import type { ReactNode } from "react";
+import {
+	useCustomCategories,
+	CustomCategoriesProvider,
+} from "../use-custom-categories";
+import * as api from "@/api/custom-categories";
+import { toast } from "sonner";
 
-vi.mock('@/api/custom-categories', () => ({
-    getCustomCategories: vi.fn(),
-    addCustomCategory: vi.fn(),
-    deleteCustomCategory: vi.fn(),
-    updateCustomCategory: vi.fn(),
+vi.mock("@/api/custom-categories", () => ({
+	getCustomCategories: vi.fn(),
+	addCustomCategory: vi.fn(),
+	deleteCustomCategory: vi.fn(),
+	updateCustomCategory: vi.fn(),
 }));
 
-vi.mock('sonner', () => ({
-    toast: {
-        success: vi.fn(),
-        error: vi.fn(),
-    },
+vi.mock("sonner", () => ({
+	toast: {
+		success: vi.fn(),
+		error: vi.fn(),
+	},
 }));
 
 const wrapper = ({ children }: { children: ReactNode }) => (
-    <CustomCategoriesProvider>{children}</CustomCategoriesProvider>
+	<CustomCategoriesProvider>{children}</CustomCategoriesProvider>
 );
 
-describe('useCustomCategories', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-    });
+describe("useCustomCategories", () => {
+	beforeEach(() => {
+		vi.clearAllMocks();
+	});
 
-    it('loads custom categories on mount', async () => {
-        const categories = ['Travel', 'Food'];
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: categories });
+	it("loads custom categories on mount", async () => {
+		const categories = ["Travel", "Food"];
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: categories,
+		});
 
-        const { result } = renderHook(() => useCustomCategories(), { wrapper });
+		const { result } = renderHook(() => useCustomCategories(), { wrapper });
 
-        expect(result.current.customCategories).toEqual(categories);
-        expect(api.getCustomCategories).toHaveBeenCalledTimes(1);
-    });
+		expect(result.current.customCategories).toEqual(categories);
+		expect(api.getCustomCategories).toHaveBeenCalledTimes(1);
+	});
 
-    it('shows error toast if loading fails', async () => {
-        vi.mocked(api.getCustomCategories).mockReturnValue({ error: 'Failed to load' });
+	it("shows error toast if loading fails", async () => {
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			error: "Failed to load",
+		});
 
-        renderHook(() => useCustomCategories(), { wrapper });
+		renderHook(() => useCustomCategories(), { wrapper });
 
-        expect(toast.error).toHaveBeenCalledWith('Failed to load');
-    });
+		expect(toast.error).toHaveBeenCalledWith("Failed to load");
+	});
 
-    it('adds a new category successfully', async () => {
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: [] });
-        vi.mocked(api.addCustomCategory).mockReturnValue({ success: true });
+	it("adds a new category successfully", async () => {
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: [],
+		});
+		vi.mocked(api.addCustomCategory).mockReturnValue({ success: true });
 
-        const { result } = renderHook(() => useCustomCategories(), { wrapper });
+		const { result } = renderHook(() => useCustomCategories(), { wrapper });
 
-        await act(async () => {
-            result.current.add('New Cat');
-        });
+		await act(async () => {
+			result.current.add("New Cat");
+		});
 
-        expect(api.addCustomCategory).toHaveBeenCalledWith('New Cat');
-        expect(result.current.customCategories).toContain('New Cat');
-        expect(toast.success).toHaveBeenCalledWith('Category added!');
-    });
+		expect(api.addCustomCategory).toHaveBeenCalledWith("New Cat");
+		expect(result.current.customCategories).toContain("New Cat");
+		expect(toast.success).toHaveBeenCalledWith("Category added!");
+	});
 
-    it('shows error toast if adding fails', async () => {
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: [] });
-        vi.mocked(api.addCustomCategory).mockReturnValue({ error: 'Add failed' });
+	it("shows error toast if adding fails", async () => {
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: [],
+		});
+		vi.mocked(api.addCustomCategory).mockReturnValue({ error: "Add failed" });
 
-        const { result } = renderHook(() => useCustomCategories(), { wrapper });
+		const { result } = renderHook(() => useCustomCategories(), { wrapper });
 
-        await act(async () => {
-            result.current.add('Bad Cat');
-        });
+		await act(async () => {
+			result.current.add("Bad Cat");
+		});
 
-        expect(toast.error).toHaveBeenCalledWith('Add failed');
-        expect(result.current.customCategories).not.toContain('Bad Cat');
-    });
+		expect(toast.error).toHaveBeenCalledWith("Add failed");
+		expect(result.current.customCategories).not.toContain("Bad Cat");
+	});
 
-    it('deletes a category successfully', async () => {
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: ['Cat 1', 'Cat 2'] });
-        vi.mocked(api.deleteCustomCategory).mockReturnValue({ success: true });
+	it("deletes a category successfully", async () => {
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: ["Cat 1", "Cat 2"],
+		});
+		vi.mocked(api.deleteCustomCategory).mockReturnValue({ success: true });
 
-        const { result } = renderHook(() => useCustomCategories(), { wrapper });
+		const { result } = renderHook(() => useCustomCategories(), { wrapper });
 
-        await act(async () => {
-            result.current.remove('Cat 1');
-        });
+		await act(async () => {
+			result.current.remove("Cat 1");
+		});
 
-        expect(api.deleteCustomCategory).toHaveBeenCalledWith('Cat 1');
-        expect(result.current.customCategories).toEqual(['Cat 2']);
-        expect(toast.success).toHaveBeenCalledWith('Category deleted!');
-    });
+		expect(api.deleteCustomCategory).toHaveBeenCalledWith("Cat 1");
+		expect(result.current.customCategories).toEqual(["Cat 2"]);
+		expect(toast.success).toHaveBeenCalledWith("Category deleted!");
+	});
 
-    it('updates a category successfully', async () => {
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: ['Old Name'] });
-        vi.mocked(api.updateCustomCategory).mockReturnValue({ success: true });
+	it("updates a category successfully", async () => {
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: ["Old Name"],
+		});
+		vi.mocked(api.updateCustomCategory).mockReturnValue({ success: true });
 
-        const { result } = renderHook(() => useCustomCategories(), { wrapper });
+		const { result } = renderHook(() => useCustomCategories(), { wrapper });
 
-        await act(async () => {
-            result.current.update('Old Name', 'New Name');
-        });
+		await act(async () => {
+			result.current.update("Old Name", "New Name");
+		});
 
-        expect(api.updateCustomCategory).toHaveBeenCalledWith('Old Name', 'New Name');
-        expect(result.current.customCategories).toEqual(['New Name']);
-        expect(toast.success).toHaveBeenCalledWith('Category updated!');
-    });
+		expect(api.updateCustomCategory).toHaveBeenCalledWith(
+			"Old Name",
+			"New Name",
+		);
+		expect(result.current.customCategories).toEqual(["New Name"]);
+		expect(toast.success).toHaveBeenCalledWith("Category updated!");
+	});
 
-    it('throws error when used outside of CustomCategoriesProvider', () => {
-        // Prevent console.error from cluttering the test output
-        const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-        
-        expect(() => renderHook(() => useCustomCategories())).toThrow(
-            'useCustomCategories must be used within a CustomCategoriesProvider'
-        );
-        
-        consoleSpy.mockRestore();
-    });
+	it("throws error when used outside of CustomCategoriesProvider", () => {
+		// Prevent console.error from cluttering the test output
+		const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    it('shows error toast if deleting fails', async () => {
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: ['Cat 1'] });
-        vi.mocked(api.deleteCustomCategory).mockReturnValue({ error: 'Delete failed' });
+		expect(() => renderHook(() => useCustomCategories())).toThrow(
+			"useCustomCategories must be used within a CustomCategoriesProvider",
+		);
 
-        const { result } = renderHook(() => useCustomCategories(), { wrapper });
+		consoleSpy.mockRestore();
+	});
 
-        await act(async () => {
-            result.current.remove('Cat 1');
-        });
+	it("shows error toast if deleting fails", async () => {
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: ["Cat 1"],
+		});
+		vi.mocked(api.deleteCustomCategory).mockReturnValue({
+			error: "Delete failed",
+		});
 
-        expect(toast.error).toHaveBeenCalledWith('Delete failed');
-        expect(result.current.customCategories).toContain('Cat 1');
-    });
+		const { result } = renderHook(() => useCustomCategories(), { wrapper });
 
-    it('shows error toast if updating fails', async () => {
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: ['Old Name'] });
-        vi.mocked(api.updateCustomCategory).mockReturnValue({ error: 'Update failed' });
+		await act(async () => {
+			result.current.remove("Cat 1");
+		});
 
-        const { result } = renderHook(() => useCustomCategories(), { wrapper });
+		expect(toast.error).toHaveBeenCalledWith("Delete failed");
+		expect(result.current.customCategories).toContain("Cat 1");
+	});
 
-        await act(async () => {
-            result.current.update('Old Name', 'New Name');
-        });
+	it("shows error toast if updating fails", async () => {
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: ["Old Name"],
+		});
+		vi.mocked(api.updateCustomCategory).mockReturnValue({
+			error: "Update failed",
+		});
 
-        expect(toast.error).toHaveBeenCalledWith('Update failed');
-        expect(result.current.customCategories).toContain('Old Name');
-        expect(result.current.customCategories).not.toContain('New Name');
-    });
+		const { result } = renderHook(() => useCustomCategories(), { wrapper });
 
-    it('refreshes categories successfully', async () => {
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: ['Initial'] });
-        
-        const { result } = renderHook(() => useCustomCategories(), { wrapper });
-        expect(result.current.customCategories).toEqual(['Initial']);
+		await act(async () => {
+			result.current.update("Old Name", "New Name");
+		});
 
-        // Simulate external change
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: ['Initial', 'Refreshed'] });
+		expect(toast.error).toHaveBeenCalledWith("Update failed");
+		expect(result.current.customCategories).toContain("Old Name");
+		expect(result.current.customCategories).not.toContain("New Name");
+	});
 
-        await act(async () => {
-            result.current.refresh();
-        });
+	it("refreshes categories successfully", async () => {
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: ["Initial"],
+		});
 
-        expect(result.current.customCategories).toEqual(['Initial', 'Refreshed']);
-    });
+		const { result } = renderHook(() => useCustomCategories(), { wrapper });
+		expect(result.current.customCategories).toEqual(["Initial"]);
 
-    it('shows error toast if refresh fails', async () => {
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: ['Initial'] });
-        const { result } = renderHook(() => useCustomCategories(), { wrapper });
+		// Simulate external change
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: ["Initial", "Refreshed"],
+		});
 
-        vi.mocked(api.getCustomCategories).mockReturnValue({ error: 'Refresh failed' });
+		await act(async () => {
+			result.current.refresh();
+		});
 
-        await act(async () => {
-            result.current.refresh();
-        });
+		expect(result.current.customCategories).toEqual(["Initial", "Refreshed"]);
+	});
 
-        expect(toast.error).toHaveBeenCalledWith('Refresh failed');
-    });
+	it("shows error toast if refresh fails", async () => {
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: ["Initial"],
+		});
+		const { result } = renderHook(() => useCustomCategories(), { wrapper });
 
-    it('sets isInitialized to true after mount', async () => {
-        vi.mocked(api.getCustomCategories).mockReturnValue({ success: true, data: [] });
-        const { result } = renderHook(() => useCustomCategories(), { wrapper });
-        
-        expect(result.current.isInitialized).toBe(true);
-    });
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			error: "Refresh failed",
+		});
+
+		await act(async () => {
+			result.current.refresh();
+		});
+
+		expect(toast.error).toHaveBeenCalledWith("Refresh failed");
+	});
+
+	it("sets isInitialized to true after mount", async () => {
+		vi.mocked(api.getCustomCategories).mockReturnValue({
+			success: true,
+			data: [],
+		});
+		const { result } = renderHook(() => useCustomCategories(), { wrapper });
+
+		expect(result.current.isInitialized).toBe(true);
+	});
 });

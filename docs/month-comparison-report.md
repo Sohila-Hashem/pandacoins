@@ -93,7 +93,7 @@ and evaluates the cases in this order:
    `noPreviousSpending`. The report does not claim a percentage change.
 3. If the absolute percentage change is below 5%, use `unchanged`.
 4. Otherwise, use an increase sentence if `difference > 0`; otherwise use a
-   decrease sentence. Append a variant based on the absolute change:
+   complete decrease sentence chosen according to the absolute change:
 
    | Absolute percentage change | Variant |
    | --- | --- |
@@ -114,12 +114,11 @@ The report function formats the two month names, totals, difference,
 percentage and counts for the selected locale. Currency formatting uses the
 provided currency code and up to two fractional digits. Negative differences
 use a negative currency amount; zero and positive differences are prefixed
-with `+`. English percentages use one fixed decimal place; Arabic uses
-localized digits and up to one fractional digit. Counts use
-`Intl.PluralRules` and locale-specific count forms.
+with `+`. Percentages use localized digits and up to one fractional digit.
+Counts use i18next plural rules and locale-specific count forms.
 
 These values, the selected verdict and the transaction verdict are passed to
-`reportTranslations[locale].comparison.template`. The resulting string
+the `comparison.template` message in the `reportText` namespace. The resulting string
 contains the month labels, numeric breakdown, verdict and transaction section.
 
 ## Worked example
@@ -157,8 +156,8 @@ markers are literal text, not rendered Markdown. If both totals are zero,
 the empty message is based on totals, not a separate check of transaction
 counts. The report functions do not validate input data or currency codes.
 
-See [report-translations.ts](../src/domain/report-translations.ts) for exact
+See the [English report resources](../src/i18n/resources/en/reportText.json) for exact
 wording and [compare.test.ts](../src/domain/tests/compare.test.ts) for
 English behavior tests. When adding a comparison metric or verdict, update
-the data calculation, selection logic, typed template inputs and applicable
+the data calculation, selection logic, template inputs and applicable
 domain tests together.

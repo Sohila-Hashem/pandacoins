@@ -1,0 +1,14 @@
+{
+	"language": "Language",
+	"english": "English",
+	"arabic": "Arabic",
+	"customization": "Customization",
+	"openCustomization": "Open customization",
+	"customizationDescription": "Personalize your dashboard experience and currency settings.",
+	"visualTheme": "Visual Theme",
+	"light": "Light",
+	"dark": "Dark",
+	"system": "System",
+	"primaryCurrency": "Primary Currency",
+	"saveAutomatically": "Changes are saved automatically to your device."
+}

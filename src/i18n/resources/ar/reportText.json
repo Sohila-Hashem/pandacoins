@@ -1,0 +1,42 @@
+{
+	"monthly": {
+		"empty": "لم تسجل أي نفقات خلال {{month}}. 🏝️",
+		"template": "📊 **ملخص نفقات {{month}}**\n\nأنفقت إجمالي **{{total}}** عبر {{transactions}}. ويبلغ متوسط إنفاقك اليومي {{dailyAverage}}.\n\n🎯 **أين ذهبت النفقات؟**\nكانت أكبر فئة إنفاق **{{topCategory}}** بقيمة **{{topAmount}}** ({{topPercentage}}٪ من الإجمالي). {{spendingMessage}}\n\n📈 **تفصيل الفئات:**\n{{categories}}",
+		"category": "• {{category}}: {{amount}} ({{percentage}}٪)\n",
+		"transactions_zero": "{{formattedCount}} معاملة",
+		"transactions_one": "{{formattedCount}} معاملة",
+		"transactions_two": "{{formattedCount}} معاملتين",
+		"transactions_few": "{{formattedCount}} معاملات",
+		"transactions_many": "{{formattedCount}} معاملة",
+		"transactions_other": "{{formattedCount}} معاملة",
+		"spending": {
+			"high": "استحوذت هذه الفئة على حصة كبيرة من إنفاقك.",
+			"medium": "تشكل هذه الفئة جزءًا ملحوظًا من إنفاقك.",
+			"low": "تستحوذ هذه الفئة على جزء من ميزانيتك.",
+			"balanced": "إنفاقك موزع بشكل متوازن على الفئات."
+		}
+	},
+	"comparison": {
+		"empty": "لا توجد بيانات لهذين الشهرين. ابدأ بتسجيل نفقاتك! 📝",
+		"template": "🔄 **مقارنة شهرية**\n\n**{{selectedMonth}}** مقابل **{{previousMonth}}**\n\n💰 **الأرقام:**\n• هذا الشهر: {{selectedTotal}}\n• الشهر السابق: {{previousTotal}}\n• الفرق: {{difference}}\n\n📊 **النتيجة:**\n{{verdict}}\n\n🧾 **عدد المعاملات:**\n• هذا الشهر: {{selectedTransactions}}\n• الشهر السابق: {{previousTransactions}}\n\n{{transactionVerdict}}",
+		"transactions_zero": "{{formattedCount}} نفقة",
+		"transactions_one": "{{formattedCount}} نفقة",
+		"transactions_two": "{{formattedCount}} نفقتان",
+		"transactions_few": "{{formattedCount}} نفقات",
+		"transactions_many": "{{formattedCount}} نفقة",
+		"transactions_other": "{{formattedCount}} نفقة",
+		"noPreviousSpending": "لم تسجل إنفاقًا في الشهر السابق، لذا لا يمكن حساب نسبة التغير.",
+		"unchanged": "لم يتغير الإنفاق كثيرًا عن الشهر السابق. 📌",
+		"transactionVerdicts": {
+			"more": "سجلت معاملات أكثر هذا الشهر. 📝",
+			"fewer": "سجلت معاملات أقل هذا الشهر. 🤔",
+			"same": "عدد المعاملات مماثل للشهر السابق. 🔄"
+		},
+		"increase_high": "زاد إنفاقك بنسبة {{percentage}}٪ مقارنة بالشهر السابق. تحقق من النفقات التي أدت إلى هذه الزيادة. 🏝️",
+		"increase_medium": "زاد إنفاقك بنسبة {{percentage}}٪ مقارنة بالشهر السابق. قد تكون هناك مناسبة خاصة أو مشتريات إضافية. 🎉",
+		"increase_low": "زاد إنفاقك بنسبة {{percentage}}٪ مقارنة بالشهر السابق. هذه زيادة بسيطة، فالحياة مليئة بالمفاجآت. 🌟",
+		"decrease_high": "انخفض إنفاقك بنسبة {{percentage}}٪ مقارنة بالشهر السابق. لقد خفضت نفقاتك بشكل كبير. أحسنت! 🏆",
+		"decrease_medium": "انخفض إنفاقك بنسبة {{percentage}}٪ مقارنة بالشهر السابق. توفير رائع، محفظتك تشكرك. 💚",
+		"decrease_low": "انخفض إنفاقك بنسبة {{percentage}}٪ مقارنة بالشهر السابق. حتى التخفيضات البسيطة تصنع فرقًا. 🎯"
+	}
+}

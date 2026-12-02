@@ -1,0 +1,20 @@
+{
+	"expensesDescriptionRequired": "الوصف مطلوب",
+	"descriptionTooLong": "يجب ألا يتجاوز الوصف 200 حرف",
+	"amountRequired": "المبلغ مطلوب",
+	"amountTooSmall": "يجب ألا يقل المبلغ عن 0.1",
+	"amountTooLarge": "المبلغ كبير جدًا",
+	"dateRequired": "التاريخ مطلوب",
+	"categoryRequired": "الفئة مطلوبة",
+	"failedLoadCategories": "تعذر تحميل الفئات المخصصة",
+	"failedAddCategory": "تعذرت إضافة الفئة",
+	"categoryAdded": "تمت إضافة الفئة!",
+	"failedDeleteCategory": "تعذر حذف الفئة",
+	"categoryDeleted": "تم حذف الفئة!",
+	"failedUpdateCategory": "تعذر تحديث الفئة",
+	"categoryUpdated": "تم تحديث الفئة!",
+	"failedExportExpenses": "تعذر تصدير النفقات.",
+	"failedImportExpenses": "تعذر استيراد النفقات.",
+	"noExpensesToExportWorker": "لا توجد نفقات لتصديرها.",
+	"tryAgainLater": "حدث خطأ ما. يُرجى المحاولة مرة أخرى لاحقًا."
+}

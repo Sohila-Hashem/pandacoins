@@ -21,16 +21,23 @@ import { expenseSchema, type ExpenseFormData } from "@/schemas/expense-schema";
 import { cn } from "@/lib/utils";
 import { AddCustomCategoryDialog } from "./add-custom-category-dialog";
 import { CategorySelect } from "@/components/category-select";
-import { useI18n, type MessageKey, getTextDirection } from "@/i18n";
+import { getTextDirection } from "@/i18n/utils/direction";
+import { useTranslation } from "react-i18next";
+import { useLocalization, type MessageKey } from "@/i18n/use-localization";
 
-const validationMessageKeys: Record<string, MessageKey> = {
-	"Description is required": "expensesDescriptionRequired",
-	"Description must be less than 200 characters": "descriptionTooLong",
-	"Amount is required": "amountRequired",
-	"Amount must be at least 0.1": "amountTooSmall",
-	"Amount is too large": "amountTooLarge",
-	"Date is required": "dateRequired",
-	"Category is required": "categoryRequired",
+const validationMessageKeys: Record<
+	string,
+	Extract<MessageKey, `validationAndNotifications:${string}`>
+> = {
+	"Description is required":
+		"validationAndNotifications:expensesDescriptionRequired",
+	"Description must be less than 200 characters":
+		"validationAndNotifications:descriptionTooLong",
+	"Amount is required": "validationAndNotifications:amountRequired",
+	"Amount must be at least 0.1": "validationAndNotifications:amountTooSmall",
+	"Amount is too large": "validationAndNotifications:amountTooLarge",
+	"Date is required": "validationAndNotifications:dateRequired",
+	"Category is required": "validationAndNotifications:categoryRequired",
 };
 
 interface ExpenseFormProps {
@@ -49,8 +56,9 @@ export function ExpenseForm({
 	onUpdateExpense,
 	onCancelEdit,
 	className,
-}: ExpenseFormProps) {
-	const { locale, t, formatDate, dateFnsLocale } = useI18n();
+}: Readonly<ExpenseFormProps>) {
+	const { t } = useTranslation(["expenses", "validationAndNotifications"]);
+	const { locale, formatDate, dateFnsLocale } = useLocalization();
 	const direction = getTextDirection(locale);
 	const { customCategories, add: onAddCustomCategory } = useCustomCategories();
 	const [dialogOpen, setDialogOpen] = useState(false);
@@ -81,14 +89,17 @@ export function ExpenseForm({
 		});
 	}, [reset]);
 
-	const setEditingExpense = useCallback((expense: Expense) => {
-		reset({
-			description: expense.description,
-			amount: expense.amount,
-			date: new Date(expense.date),
-			category: expense.category,
-		});
-	}, [reset]);
+	const setEditingExpense = useCallback(
+		(expense: Expense) => {
+			reset({
+				description: expense.description,
+				amount: expense.amount,
+				date: new Date(expense.date),
+				category: expense.category,
+			});
+		},
+		[reset],
+	);
 
 	const onSubmit = (data: ExpenseFormData) => {
 		const expenseData = {
@@ -132,29 +143,40 @@ export function ExpenseForm({
 		>
 			<div className="h-full">
 				<Card className="p-4 h-full flex flex-col justify-center">
-					<form role="form" aria-label={t("addExpense")} onSubmit={handleSubmit(onSubmit)} className="space-y-4" dir={direction}>
+					<form
+						aria-label={t("expenses:addExpense")}
+						onSubmit={handleSubmit(onSubmit)}
+						className="space-y-4"
+						dir={direction}
+					>
 						<div className="space-y-2">
-							<Label htmlFor="description">{t("description")}</Label>
+							<Label htmlFor="description">{t("expenses:description")}</Label>
 							<Controller
 								control={control}
 								name="description"
 								render={({ field }) => (
 									<Input
 										id="description"
-										dir={direction}
-										placeholder={t("coffeePlaceholder")}
+										dir="auto"
+										placeholder={t("expenses:coffeePlaceholder")}
 										value={field.value ?? ""}
 										onChange={field.onChange}
 									/>
 								)}
 							/>
 							{errors.description && (
-								<p className="text-sm text-destructive">{errors.description.message ? t(validationMessageKeys[errors.description.message]) : ""}</p>
+								<p className="text-sm text-destructive">
+									{errors.description.message
+										? t(validationMessageKeys[errors.description.message])
+										: ""}
+								</p>
 							)}
 						</div>
 
 						<div className="space-y-2">
-							<Label htmlFor="amount">{t("amount")} ({currency.symbol})</Label>
+							<Label htmlFor="amount">
+								{t("expenses:amount")} ({currency.symbol})
+							</Label>
 							<Controller
 								control={control}
 								name="amount"
@@ -166,17 +188,27 @@ export function ExpenseForm({
 										step="0.01"
 										placeholder="0.00"
 										value={field.value ?? ""}
-										onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : e.target.value)}
+										onChange={(e) =>
+											field.onChange(
+												e.target.value
+													? Number(e.target.value)
+													: e.target.value,
+											)
+										}
 									/>
 								)}
 							/>
 							{errors.amount && (
-								<p className="text-sm text-destructive">{errors.amount.message ? t(validationMessageKeys[errors.amount.message]) : ""}</p>
+								<p className="text-sm text-destructive">
+									{errors.amount.message
+										? t(validationMessageKeys[errors.amount.message])
+										: ""}
+								</p>
 							)}
 						</div>
 
 						<div className="space-y-2">
-							<Label htmlFor="date">{t("date")}</Label>
+							<Label htmlFor="date">{t("expenses:date")}</Label>
 							<Controller
 								control={control}
 								name="date"
@@ -189,7 +221,12 @@ export function ExpenseForm({
 												className="w-full bg-input-background hover:bg-input-background hover:text-foreground justify-start text-start font-normal"
 											>
 												<CalendarIcon className="me-2 h-4 w-4" />
-												{field.value && !Number.isNaN(new Date(field.value).getTime()) ? formatDate(field.value, "PPP") : <span>{t("pickDate")}</span>}
+												{field.value &&
+												!Number.isNaN(new Date(field.value).getTime()) ? (
+													formatDate(field.value, { dateStyle: "long" })
+												) : (
+													<span>{t("expenses:pickDate")}</span>
+												)}
 											</Button>
 										</PopoverTrigger>
 										<PopoverContent className="w-auto p-0" align="start">
@@ -204,15 +241,27 @@ export function ExpenseForm({
 								)}
 							/>
 							{errors.date && (
-								<p className="text-sm text-destructive">{errors.date.message ? t(validationMessageKeys[errors.date.message]) : ""}</p>
+								<p className="text-sm text-destructive">
+									{errors.date.message
+										? t(validationMessageKeys[errors.date.message])
+										: ""}
+								</p>
 							)}
 						</div>
 
 						<div className="space-y-2">
 							{/* Category label row with inline + button */}
 							<div className="flex items-center justify-between">
-								<Label htmlFor="category">{t("category")}</Label>
-								<AddCustomCategoryDialog dialogOpen={dialogOpen} handleDialogOpenChange={handleDialogOpenChange} newCategoryInput={newCategoryInput} setNewCategoryInput={setNewCategoryInput} newCategoryError={newCategoryError} setNewCategoryError={setNewCategoryError} handleAddCustomCategory={onAddCustomCategory} />
+								<Label htmlFor="category">{t("expenses:category")}</Label>
+								<AddCustomCategoryDialog
+									dialogOpen={dialogOpen}
+									handleDialogOpenChange={handleDialogOpenChange}
+									newCategoryInput={newCategoryInput}
+									setNewCategoryInput={setNewCategoryInput}
+									newCategoryError={newCategoryError}
+									setNewCategoryError={setNewCategoryError}
+									handleAddCustomCategory={onAddCustomCategory}
+								/>
 							</div>
 
 							<Controller
@@ -228,13 +277,25 @@ export function ExpenseForm({
 								)}
 							/>
 							{errors.category && (
-								<p className="text-sm text-destructive">{errors.category.message ? t(validationMessageKeys[errors.category.message]) : ""}</p>
+								<p className="text-sm text-destructive">
+									{errors.category.message
+										? t(validationMessageKeys[errors.category.message])
+										: ""}
+								</p>
 							)}
 						</div>
 
 						<div className="grid grid-cols-3 gap-2">
-							<Button type="submit" className={cn("col-span-3 hover:bg-primary", editingExpense && "col-span-2")}>
-								{editingExpense ? t("updateExpense") : t("addExpense")}
+							<Button
+								type="submit"
+								className={cn(
+									"col-span-3 hover:bg-primary",
+									editingExpense && "col-span-2",
+								)}
+							>
+								{editingExpense
+									? t("expenses:updateExpense")
+									: t("expenses:addExpense")}
 							</Button>
 							{editingExpense && onCancelEdit && (
 								<Button
@@ -243,7 +304,7 @@ export function ExpenseForm({
 									className="col-span-1 hover:bg-background hover:text-foreground"
 									onClick={onCancelEdit}
 								>
-									{t("cancel")}
+									{t("expenses:cancel")}
 								</Button>
 							)}
 						</div>

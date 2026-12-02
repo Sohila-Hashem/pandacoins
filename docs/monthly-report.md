@@ -107,18 +107,17 @@ does not necessarily identify the branch at a boundary.
 
 The report function formats:
 
-- The month name with date-fns.
+- The month name with `Intl.DateTimeFormat`.
 - Amounts with `formatCurrency`, using the provided currency code and the
   locale's Intl setting, with up to two fractional digits.
-- Percentages with one fixed decimal in English or up to one localized
-  decimal in Arabic.
-- The transaction count using `Intl.PluralRules` and locale-specific forms.
-- Category names using the existing Arabic category lookup when the locale is
-  Arabic; English category names are used as recorded.
+- Percentages with up to one localized decimal.
+- The transaction count using i18next plural rules and locale-specific forms.
+- Category names using the locale's preset-category lookup, retaining names
+  without a matching translation.
 
 It generates a row for each category, joins the rows in descending percentage
 order, and passes those rows and the other formatted values to
-`reportTranslations[locale].monthly.template`.
+the `monthly.template` message in the `reportText` namespace.
 
 ## Worked example
 
@@ -152,11 +151,11 @@ average as `$9.68`, and category percentages as `66.7%` and `33.3%`. The
 The returned report is a plain string, not structured data or rendered
 Markdown. The UI displays it with preserved whitespace; `**` markers remain
 literal text. The template supplies the title, summary, category insight and
-breakdown. See [report-translations.ts](../src/domain/report-translations.ts)
+breakdown. See the [English report resources](../src/i18n/resources/en/reportText.json)
 for the exact text and [aggregate.test.ts](../src/domain/tests/aggregate.test.ts)
 for English behavior tests.
 
 To add a new computed statistic, add it to the insight data and calculation,
-then pass its formatted value through the typed report template. Keep
+then pass its formatted value through the report template. Keep
 calculations independent from translated wording and update the relevant
 domain tests.
