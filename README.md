@@ -30,63 +30,23 @@ I built a minimalistic expense tracker and analyzer that allows users to:
 - **Installable PWA**: Access PandaCoins instantly from your home screen with offline support.
 - **Localization**: Use the app in English or Arabic, with right-to-left layout and locale-aware dates and amounts.
 
-## Localization
-
-Localized pages use a language prefix: `/en` for English and `/ar` for Arabic. Visiting an unprefixed URL redirects to the last-used language, saved in a first-party cookie, or to `/en` if no supported language has been used. Changing languages keeps the current page and URL fragment; unsupported language prefixes return a not-found page.
-
-For details on translations, dynamic report templates, and adding locales, see the [localization guide](./docs/localization.md).
-
 ## Tech Stack
 
-### Frontend
-
-- **React + Vite**  
-  Chose Vite over Next.js for its simplicity, faster development experience, and because the app does not require SSR or advanced routing features.
-
-- **React Hook Form + Zod**  
-  Chosen over Formik due to better type safety, less boilerplate, reusable schemas for future validation, and improved performance.
-
-- **TanStack Router (file-based)**  
-  Chosen over React Router to take advantage of built-in file-based routing.
-
-- **Tailwind CSS**  
-  Chosen over vanilla CSS to ensure design consistency and rapid development.
-
-- **Shadcn UI**  
-  Used to speed up UI development while maintaining consistency and focusing on core features.
-
-- **Vite PWA Plugin**  
-  Used to transform the app into a Progressive Web App, enabling installation and offline capabilities.
-
-- **Web Workers**  
-  Used to handle CSV parsing and generation off the main thread, ensuring a smooth UI even when processing thousands of rows.
-
-### Testing
-
-- **Vitest (Unit)**  
-  Chosen because it integrates seamlessly with Vite.
-
-- **Vitest + React Testing Library (Integration)**  
-  Used for integration testing due to excellent compatibility with React and Vite.
-
-- **Playwright (E2E)**  
-  Chosen for end-to-end testing because of its simplicity and reliability.
+- **Frontend:** React, TypeScript, Vite, TanStack Router, Tailwind CSS, and shadcn/ui.
+- **Forms and localization:** React Hook Form, Zod, and i18next (English and Arabic).
+- **Data:** Browser localStorage, with CSV import/export handled in a Web Worker.
+- **PWA:** Vite PWA Plugin for installation and offline support.
+- **Testing:** Vitest, React Testing Library, and Playwright.
 
 Codecov targets 80% project coverage with a 1% tolerance and 90% patch coverage, as configured in [codecov.yml](./codecov.yml).
 
-### Backend
+There is no backend; expenses and preferences are stored in the browser.
 
-No backend is currently implemented due to the simplicity of the app and the lack of complex business logic.
+## References
 
-## Architecture Overview (High Level)
-
-- The frontend handles the UI and user-triggered actions.
-- Triggered actions are handled by the domain layer.
-- The domain layer performs any necessary business logic.
-- The data layer manages data persistence when needed (e.g., local storage).
-- Results are passed back to the frontend for display.
-- The testing layer covers unit, integration, and end-to-end tests.
-- A CI/CD pipeline runs tests, performs security checks using `npm audit`, builds the app, and automatically deploys to Vercel.
+- **Localization:** [Localization architecture and guide](./docs/localization.md)
+- **Reports:** [Monthly report](./docs/monthly-report.md), [month comparison report](./docs/month-comparison-report.md)
+- **Error monitoring:** [Sentry usage guidelines](./docs/sentry-use-guidline.md)
 
 ## Getting Started (Dev Setup)
 
@@ -126,12 +86,3 @@ npm run dev
 Run `npm run build` to format the source, end-to-end tests, and root TypeScript
 and HTML files with Prettier before building. Run `npm run format` to format
 those files without building. The generated router file is excluded.
-
-## Roadmap / Features to Be Added
-
-- [x] Support for custom categories
-- [x] Allow filtering by category
-- [x] **PWA Support**: App is now installable and works offline.
-- [x] **Import/Export**: Import expenses from CSV and export your data for backups.
-- [ ] Export reports as PDF
-- [ ] Optionally sync expenses and preferences (custom categories, currency, etc.) across devices by creating an account.
