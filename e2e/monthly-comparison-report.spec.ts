@@ -37,7 +37,9 @@ const addExpense = async (
 	// Select Category
 	const form = page.getByRole("form", { name: /Add Expense/i });
 	await form.getByRole("combobox", { name: /category/i }).click();
-	await page.getByRole("option", { name: CATEGORIES[0].category }).click();
+	await page
+		.getByRole("option", { name: CATEGORIES[0].category, exact: true })
+		.click();
 
 	// Select Date
 	await selectDate(page, PREVIOUS_MONTH_SELECTED_DAY, isPreviousMonth);
@@ -151,7 +153,9 @@ test.describe("Monthly Comparison Report", () => {
 		await page.getByLabel(AMOUNT_INPUT_LABEL).fill("200");
 		const form = page.getByRole("form", { name: /Add Expense/i });
 		await form.getByRole("combobox", { name: /category/i }).click();
-		await page.getByRole("option", { name: "Food" }).click(); // Assuming 'Food' exists
+		await page
+			.getByRole("option", { name: "Food", exact: true })
+			.click(); // Assuming 'Food' exists
 
 		await page.getByLabel(DATE_INPUT_LABEL).click();
 		const calendar = page.getByRole("grid");

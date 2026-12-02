@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CATEGORY_GROUPS } from "@/domain/expense";
 import { namespaces } from "../index";
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "../locales";
 
@@ -33,6 +34,28 @@ function placeholders(value: string): string[] {
 }
 
 describe("translation resources", () => {
+	it("translates every preset category and category group in each locale", () => {
+		for (const locale of SUPPORTED_LOCALES) {
+			const file = resources[`../resources/${locale}/presetCategories.json`];
+			expect(file, `missing ${locale}/presetCategories`).toBeDefined();
+			const translated = flatten(file.default);
+
+			for (const group of CATEGORY_GROUPS) {
+				expect(
+					translated[group.label],
+					`${locale}/presetCategories:${group.label}`,
+				).toBeDefined();
+				for (const category of group.categories) {
+					const key = `category${category.replaceAll(/[^a-zA-Z]/g, "")}`;
+					expect(
+						translated[key],
+						`${locale}/presetCategories:${key}`,
+					).toBeDefined();
+				}
+			}
+		}
+	});
+
 	it("provides matching keys, plural categories, and interpolation values for every locale", () => {
 		for (const namespace of namespaces) {
 			const referenceFile =

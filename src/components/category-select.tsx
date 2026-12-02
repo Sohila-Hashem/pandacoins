@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Tag } from "lucide-react";
 import {
 	Select,
@@ -9,7 +10,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
-import { CATEGORIES_SORTED } from "@/domain/expense";
+import { CATEGORY_GROUPS } from "@/domain/expense";
 import { getIntlLocale } from "@/i18n/locales";
 import { useTranslation } from "react-i18next";
 import { useLocalization } from "@/i18n/use-localization";
@@ -33,7 +34,11 @@ export function CategorySelect({
 	id,
 	triggerClassName,
 }: CategorySelectProps) {
-	const { t } = useTranslation(["customCategories", "expenses"]);
+	const { t } = useTranslation([
+		"customCategories",
+		"expenses",
+		"presetCategories",
+	]);
 	const { locale, translateCategory } = useLocalization();
 	const categoryPlaceholder =
 		placeholder ?? t("customCategories:selectCategory");
@@ -54,9 +59,7 @@ export function CategorySelect({
 				{showAllOption && (
 					<>
 						<SelectItem value="all">{t("expenses:allCategories")}</SelectItem>
-						{(customCategories.length > 0 || CATEGORIES_SORTED.length > 0) && (
-							<SelectSeparator />
-						)}
+						<SelectSeparator />
 					</>
 				)}
 				{customCategories.length > 0 && (
@@ -77,14 +80,23 @@ export function CategorySelect({
 						<SelectSeparator />
 					</>
 				)}
-				<SelectGroup>
-					<SelectLabel>{t("customCategories:presetCategories")}</SelectLabel>
-					{CATEGORIES_SORTED.map((cat) => (
-						<SelectItem key={cat.category} value={cat.category}>
-							{translateCategory(cat.category)}
-						</SelectItem>
-					))}
-				</SelectGroup>
+				{CATEGORY_GROUPS.map(({ label, categories }, index) => (
+					<Fragment key={label}>
+						{index > 0 && <SelectSeparator />}
+						<SelectGroup>
+							<SelectLabel className="font-semibold text-foreground">
+								{t(`presetCategories:${label}`)}
+							</SelectLabel>
+							{[...categories]
+								.sort((a, b) => a.localeCompare(b, getIntlLocale(locale)))
+								.map((category) => (
+									<SelectItem key={category} value={category}>
+										{translateCategory(category)}
+									</SelectItem>
+								))}
+						</SelectGroup>
+					</Fragment>
+				))}
 			</SelectContent>
 		</Select>
 	);

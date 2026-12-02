@@ -4,7 +4,7 @@ import {
 	isWithinInterval,
 	startOfMonth,
 } from "date-fns";
-import type { Expense, ExpenseCategory } from "./expense";
+import type { Expense } from "./expense";
 import { formatCurrency } from "@/i18n/utils/formatters";
 import {
 	HIGH_SPENDING_THRESHOLD,
@@ -16,13 +16,13 @@ import { getTranslatedCategory } from "@/i18n/use-localization";
 import i18n from "@/i18n";
 
 export interface TopCategory {
-	category: ExpenseCategory;
+	category: string;
 	amount: number;
 }
 
 export interface ReportInsights {
 	total: number;
-	categoryTotals: Record<ExpenseCategory, number>;
+	categoryTotals: Record<string, number>;
 	categoryPercentages: CategoryStats[];
 	topCategory: TopCategory;
 	dailyAvg: number;
@@ -30,7 +30,7 @@ export interface ReportInsights {
 }
 
 export interface CategoryStats {
-	category: ExpenseCategory;
+	category: string;
 	amount: number;
 	percentage: number;
 }
@@ -150,7 +150,7 @@ export const getCategoriesTotal = (expenses: Expense[]) => {
 			acc[exp.category] = (acc[exp.category] || 0) + exp.amount;
 			return acc;
 		},
-		{} as Record<ExpenseCategory, number>,
+		{} as Record<string, number>,
 	);
 };
 
@@ -170,11 +170,11 @@ export const getMonthTotal = (expenses: Expense[]) => {
 };
 
 export const getTopCategory = (
-	categoriesTotal: Record<ExpenseCategory, number>,
+	categoriesTotal: Record<string, number>,
 ): TopCategory => {
 	const entries = Object.entries(categoriesTotal);
 	if (entries.length === 0) {
-		return { category: "Other" as ExpenseCategory, amount: 0 };
+		return { category: "Other", amount: 0 };
 	}
 	entries.sort(([, a], [, b]) => b - a);
 	const [category, amount] = entries[0];
@@ -182,7 +182,7 @@ export const getTopCategory = (
 };
 
 export const getCategoriesTotalPercentage = (
-	categoriesTotal: Record<ExpenseCategory, number>,
+	categoriesTotal: Record<string, number>,
 	total: number,
 ): CategoryStats[] => {
 	return Object.entries(categoriesTotal)
