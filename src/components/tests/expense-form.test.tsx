@@ -55,8 +55,6 @@ describe("ExpenseForm", () => {
 		const form = screen.getByRole("form", { name: "إضافة نفقة" });
 		expect(form).toHaveAttribute("dir", "rtl");
 		const descriptionInput = screen.getByLabelText("الوصف");
-		expect(descriptionInput).toHaveAttribute("dir", "rtl");
-		await user.type(descriptionInput, "Coffee");
 		expect(descriptionInput).toHaveAttribute("dir", "auto");
 		expect(screen.getByLabelText(/المبلغ/)).toHaveAttribute("dir", "rtl");
 

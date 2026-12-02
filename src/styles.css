@@ -1,3 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "./theme.css";
+
+/* dir="auto" resolves empty inputs to LTR (placeholders are ignored), so align the placeholder with the page direction until the user types. */
+@layer base {
+	[dir="rtl"] input[dir="auto"]:placeholder-shown,
+	[dir="rtl"] textarea[dir="auto"]:placeholder-shown {
+		direction: rtl;
+		text-align: right;
+	}
+}

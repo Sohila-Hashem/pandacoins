@@ -234,9 +234,14 @@ test("supports keyboard language switching and isolates user-entered text", asyn
 		"dir",
 		"auto",
 	);
-	await expect(
-		page.locator('input[name="description"], input#description'),
-	).toHaveAttribute("dir", "auto");
+	const description = page.locator(
+		'input[name="description"], input#description',
+	);
+	await expect(description).toHaveAttribute("dir", "auto");
+	await expect(description).toHaveCSS("text-align", "right");
+	await description.fill("Coffee");
+	await expect(description).toHaveCSS("direction", "ltr");
+	await expect(description).toHaveCSS("text-align", "start");
 });
 
 test("does not advertise nonexistent localized pages", async ({ page }) => {
