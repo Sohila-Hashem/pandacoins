@@ -9,5 +9,8 @@
 	"free": "Free",
 	"comingSoon": "Coming Soon",
 	"close": "Close",
-	"currency": "Currency"
+	"currency": "Currency",
+	"notFoundTitle": "Where did this page go?",
+	"notFoundDescription": "Just like your money, it vanished. Let's get you back home.",
+	"notFoundHome": "Back to homepage"
 }

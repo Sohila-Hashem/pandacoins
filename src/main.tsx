@@ -12,6 +12,7 @@ import * as Sentry from "@sentry/react";
 import { registerSW } from "virtual:pwa-register";
 import { CurrencyProvider } from "@/hooks/use-currency.tsx";
 import "@/i18n";
+import { RedirectToLocale } from "@/components/not-found.tsx";
 
 // Register PWA service worker
 registerSW({ immediate: true });
@@ -41,6 +42,7 @@ Sentry.init({
 const router = createRouter({
 	routeTree,
 	context: {},
+	defaultNotFoundComponent: RedirectToLocale,
 	defaultPreload: "intent",
 	scrollRestoration: true,
 	defaultStructuralSharing: true,

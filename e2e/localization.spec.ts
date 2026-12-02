@@ -29,7 +29,11 @@ test("does not render the app for an unsupported locale prefix", async ({
 }) => {
 	await page.goto("/fr");
 
-	await expect(page.getByText("Not Found")).toBeVisible();
+	await expect(page).toHaveURL(/\/en\/fr$/);
+	await expect(
+		page.getByRole("heading", { name: "Where did this page go?" }),
+	).toBeVisible();
+	await expect(page).toHaveTitle("Page not found - PandaCoins");
 	await expect(page.getByRole("form", { name: "Add Expense" })).toHaveCount(0);
 });
 
@@ -246,7 +250,12 @@ test("supports keyboard language switching and isolates user-entered text", asyn
 
 test("does not advertise nonexistent localized pages", async ({ page }) => {
 	await page.goto("/en/does-not-exist");
-	await expect(page.getByText("Not Found")).toBeVisible();
+	await expect(
+		page.getByRole("heading", { name: "Where did this page go?" }),
+	).toBeVisible();
+	await page.getByRole("link", { name: "Back to homepage" }).click();
+	await expect(page).toHaveURL(/\/en\/?$/);
+	await page.goBack();
 	await expect(
 		page.locator('link[rel="canonical"], link[hreflang]'),
 	).toHaveCount(0);
