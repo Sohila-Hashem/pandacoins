@@ -11,3 +11,5 @@ count.txt
 coverage
 playwright-report
 dev-dist
+.vercel
+.env*

@@ -1,0 +1,84 @@
+
+name: PR issue policy
+
+on:
+  pull_request:
+    types:
+      - opened
+      - edited
+      - synchronize
+      - reopened
+      - labeled
+      - unlabeled
+
+permissions:
+  pull-requests: read
+  issues: read
+
+jobs:
+  require-linked-issue:
+    name: Require linked issue
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Validate issue reference
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const pr = context.payload.pull_request;
+            const labels = pr.labels.map(label => label.name);
+
+            if (
+              labels.includes('maintenance') &&
+              labels.includes('requires-issue')
+            ) {
+              core.setFailed(
+                'A PR cannot have both maintenance and requires-issue labels.'
+              );
+              return;
+            }
+
+            if (labels.includes('maintenance')) {
+              core.info('Maintenance PR: issue reference not required.');
+              return;
+            }
+
+            const body = pr.body || '';
+            const pattern =
+              /\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)\b/gi;
+
+            const matches = [...body.matchAll(pattern)];
+
+            if (matches.length === 0) {
+              core.setFailed(
+                "This PR requires a tracked issue. Add a reference such as 'Closes #42'."
+              );
+              return;
+            }
+
+            const issueNumber = Number(matches[0][1]);
+
+            try {
+              const { data: issue } = await github.rest.issues.get({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issueNumber
+              });
+
+              if (issue.pull_request) {
+                core.setFailed(
+                  `#${issueNumber} is a pull request, not an issue.`
+                );
+                return;
+              }
+
+              core.info(`Valid issue reference found: #${issueNumber}`);
+            } catch (error) {
+              if (error.status === 404) {
+                core.setFailed(
+                  `Issue #${issueNumber} does not exist in this repository.`
+                );
+              } else {
+                throw error;
+              }
+            }
