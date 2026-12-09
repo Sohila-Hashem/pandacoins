@@ -76,6 +76,7 @@
     "workbox-window": "^7.4.0"
   },
   "overrides": {
+    "glob": "^14.0.9",
     "serialize-javascript": "^7.0.3",
     "@rollup/plugin-terser": "^1.0.0",
     "solid-js": "^1.9.16",
