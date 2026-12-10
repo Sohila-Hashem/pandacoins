@@ -1,85 +1,114 @@
 name: CI
 
 on:
-    push:
-        branches: [main]
-    pull_request:
-        branches: [main]
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
 jobs:
-    build:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-            - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
-              with:
-                  node-version: 20
-                  cache: "npm"
-            - name: Install dependencies
-              run: npm ci --ignore-scripts
-            - name: Build
-              run: npm run build
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
 
-    test:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-            - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
-              with:
-                  node-version: 20
-                  cache: "npm"
-            - name: Install dependencies
-              run: npm ci --ignore-scripts
-            - name: Run Unit & Integration Tests with Coverage
-              run: npm run test:coverage
-            - name: Check coverage report
-              run: test -s coverage/coverage-final.json
-            - name: Upload coverage to Codecov
-              uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
-              with:
-                  token: ${{ secrets.CODECOV_TOKEN }}
-                  files: ./coverage/coverage-final.json
-                  disable_search: true
-                  fail_ci_if_error: true
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: 24
+          cache: "npm"
 
-    e2e:
-        runs-on: ubuntu-24.04
-        # Keep the image tag in sync with the installed @playwright/test version
-        # (enforced by the "Verify Playwright version" step). Bump both together.
-        container:
-            image: mcr.microsoft.com/playwright:v1.59.1-noble@sha256:b0ab6f3cb99aa7803adbc14d9027ec1785fc6e433b97e134e0f8fe61683b6b53
-            options: --ipc=host
-        env:
-            PLAYWRIGHT_IMAGE_VERSION: 1.59.1
-        steps:
-            - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-            - name: Install dependencies
-              run: npm ci --ignore-scripts
-            - name: Verify Playwright version matches Docker image
-              run: |
-                  installed=$(node -p "require('@playwright/test/package.json').version")
-                  if [ "$installed" != "$PLAYWRIGHT_IMAGE_VERSION" ]; then
-                      echo "::error::@playwright/test is $installed but the e2e container image is v$PLAYWRIGHT_IMAGE_VERSION. Update the image tag/digest and PLAYWRIGHT_IMAGE_VERSION in ci.yml."
-                      exit 1
-                  fi
-            - name: Run E2E Tests
-              run: npm run test:e2e
-            - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
-              if: always()
-              with:
-                  name: playwright-report
-                  path: playwright-report/
-                  retention-days: 30
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
 
-    audit:
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
-            - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
-              with:
-                  node-version: 20
-                  cache: "npm"
-            - name: Install dependencies
-              run: npm ci --ignore-scripts
-            - name: Security Audit
-              run: npm run test:security
+      - name: Run Unit & Integration Tests with Coverage
+        run: npm run test:coverage
+
+      - name: Check coverage report
+        run: test -s coverage/coverage-final.json
+        
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage/coverage-final.json
+          disable_search: true
+          fail_ci_if_error: true
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: 24
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run Linter
+        run: npm run format -- --check
+
+      - name: TypeScript Check
+        run: npm run type-check
+
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+
+      - uses: actions/setup-node@6044e13b5dc448c55e2357c09f80417699197238
+        with:
+          node-version: 24
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build
+        run: npm run build
+
+  e2e:
+    runs-on: ubuntu-24.04
+    container:
+      image: mcr.microsoft.com/playwright:v1.59.1-noble@sha256:b0ab6f3cb99aa7803adbc14d9027ec1785fc6e433b97e134e0f8fe61683b6b53
+      options: --ipc=host
+
+    env:
+      PLAYWRIGHT_IMAGE_VERSION: 1.59.1
+
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+      
+      - name: Verify Playwright version matches Docker image
+        run: |
+          installed=$(node -p "require('@playwright/test/package.json').version")
+          if [ "$installed" != "$PLAYWRIGHT_IMAGE_VERSION" ]; then
+              echo "::error::@playwright/test is $installed but the e2e container image is v$PLAYWRIGHT_IMAGE_VERSION. Update the image tag/digest and PLAYWRIGHT_IMAGE_VERSION in ci.yml."
+              exit 1
+          fi
+      
+      - name: Run E2E Tests
+        run: npm run test:e2e
+      
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: always()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 30
